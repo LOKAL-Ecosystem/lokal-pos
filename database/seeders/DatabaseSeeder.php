@@ -10,16 +10,17 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // A known password must never reach a real installation.
+        if (! app()->environment('local')) {
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::query()->where('email', 'owner@lokalpos.test')->exists()
+            || User::factory()->create([
+                'name' => 'Owner',
+                'email' => 'owner@lokalpos.test',
+            ]);
     }
 }

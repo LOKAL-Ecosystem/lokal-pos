@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+    themes: false;
+}
+
+@plugin 'daisyui/theme' {
+    name: 'lokal';
+    default: true;
+    color-scheme: light;
+
+    --color-primary: #6f4e37;
+    --color-primary-content: #ffffff;
+    --color-secondary: #f5f0e8;
+    --color-secondary-content: #292524;
+    --color-accent: #c77b55;
+    /* Charcoal on terracotta keeps text readable. */
+    --color-accent-content: #1c1917;
+    --color-neutral: #292524;
+    --color-neutral-content: #fafaf8;
+    --color-base-100: #fafaf8;
+    --color-base-200: #f5f0e8;
+    --color-base-300: #e7e0d5;
+    --color-base-content: #292524;
+    --color-info: #0369a1;
+    --color-info-content: #ffffff;
+    --color-success: #15803d;
+    --color-success-content: #ffffff;
+    --color-warning: #f59e0b;
+    --color-warning-content: #1c1917;
+    --color-error: #b91c1c;
+    --color-error-content: #ffffff;
+
+    --radius-selector: 0.5rem;
+    --radius-field: 0.5rem;
+    --radius-box: 0.75rem;
+    --border: 1px;
+    --depth: 0;
+}
