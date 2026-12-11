@@ -11,7 +11,7 @@ Each step ends with passing tests and a short demo. Tests and authorization are 
 Done when: an owner sees all branches, a manager gets 404 on another branch's data, and tests prove it.
 
 ## Phase 2: Catalog and inventory
-- **2a** Categories, products, variants, modifiers, branch pricing.
+- **2a** (done) Categories, products, variants, modifiers, product images, branch pricing and availability.
 - **2b** Units, ingredients, branch stock, ledger, stock entries, adjustments, opname.
 - **2c** Recipes and theoretical cost.
 

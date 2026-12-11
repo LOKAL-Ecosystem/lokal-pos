@@ -31,6 +31,8 @@ export default defineConfig(({ mode }) => {
             proxy: {
                 '/api': { target: apiTarget, changeOrigin: true },
                 '/sanctum': { target: apiTarget, changeOrigin: true },
+                // Uploaded files.
+                '/storage': { target: apiTarget, changeOrigin: true },
             },
         },
     };

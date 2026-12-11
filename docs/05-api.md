@@ -32,8 +32,8 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 |---|---|
 | `CRUD /categories`, `/products`, `/modifier-groups`, `/ingredients` | Central master data |
 | `GET /units` | Units |
-| `POST /products/{id}/image` | Upload |
-| `CRUD /products/{id}/variants` | Variants |
+| `POST`, `DELETE /products/{id}/image` | Upload |
+| `POST`, `PUT /products` | Carry the full list of `variants` and `modifier_group_ids`; modifier groups likewise carry their `modifiers`. Rows left out are soft deleted, so one request is one transaction |
 | `PUT /variants/{id}/recipe`, `/modifiers/{id}/recipe` | Recipes |
 | `GET /branches/{b}/catalog` | POS menu: resolved price and availability |
 | `PUT /branches/{b}/catalog/{variant}` | Branch override |

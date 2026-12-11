@@ -18,7 +18,7 @@ composer setup
 php artisan db:seed   # roles and permissions; locally also owner@lokalpos.test / password
 ```
 
-On a real server, create the business and its owner with `php artisan lokal:install` instead of the local account, and run `php artisan access:sync` after every deployment.
+On a real server, create the business and its owner with `php artisan lokal:install` instead of the local account, and run `php artisan access:sync` after every deployment. Product images are served from `public/storage`: `composer setup` creates the link, otherwise run `php artisan storage:link`.
 
 New accounts receive an emailed link to set their password, so production needs working mail settings.
 

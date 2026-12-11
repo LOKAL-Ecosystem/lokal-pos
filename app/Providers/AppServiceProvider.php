@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Domain\Catalog\Models\Category;
+use App\Domain\Catalog\Models\ModifierGroup;
+use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\Employee;
 use App\Domain\Identity\Models\User;
@@ -55,7 +59,17 @@ class AppServiceProvider extends ServiceProvider
      */
     private function scopeRouteBindings(): void
     {
-        foreach (['branch' => Branch::class, 'employee' => Employee::class, 'user' => User::class] as $parameter => $model) {
+        $scoped = [
+            'branch' => Branch::class,
+            'employee' => Employee::class,
+            'user' => User::class,
+            'category' => Category::class,
+            'product' => Product::class,
+            'variant' => ProductVariant::class,
+            'modifierGroup' => ModifierGroup::class,
+        ];
+
+        foreach ($scoped as $parameter => $model) {
             Route::bind($parameter, function (string $value) use ($model) {
                 $actor = request()->user();
                 abort_unless($actor instanceof User, 401);

@@ -30,7 +30,10 @@ function send(method: Method, url: string, body?: unknown): Promise<Response> {
         headers['X-XSRF-TOKEN'] = token;
     }
 
-    if (body !== undefined) {
+    // For FormData the browser sets the type itself, with the boundary.
+    const isForm = body instanceof FormData;
+
+    if (body !== undefined && !isForm) {
         headers['Content-Type'] = 'application/json';
     }
 
@@ -38,7 +41,7 @@ function send(method: Method, url: string, body?: unknown): Promise<Response> {
         method,
         headers,
         credentials: 'same-origin',
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: isForm || body === undefined ? body : JSON.stringify(body),
     });
 }
 

@@ -17,6 +17,12 @@ const page = (load: () => Promise<{ default: ComponentType }>) => {
 const branchForm = () => import('@/features/branches/BranchFormPage');
 const employeeForm = () => import('@/features/employees/EmployeeFormPage');
 const BranchForm = page(branchForm);
+const ProductForm = page(
+    () => import('@/features/catalog/ProductFormPage'),
+);
+const GroupForm = page(
+    () => import('@/features/catalog/ModifierGroupFormPage'),
+);
 const EmployeeForm = page(employeeForm);
 
 export const router = createBrowserRouter([
@@ -36,6 +42,34 @@ export const router = createBrowserRouter([
                 element: <DashboardLayout />,
                 children: [
                     { path: '/', element: <DashboardPage /> },
+                    {
+                        path: '/products',
+                        element: page(
+                            () => import('@/features/catalog/ProductsPage'),
+                        ),
+                    },
+                    { path: '/products/new', element: ProductForm },
+                    { path: '/products/:id', element: ProductForm },
+                    {
+                        path: '/categories',
+                        element: page(
+                            () => import('@/features/catalog/CategoriesPage'),
+                        ),
+                    },
+                    {
+                        path: '/modifiers',
+                        element: page(
+                            () => import('@/features/catalog/ModifierGroupsPage'),
+                        ),
+                    },
+                    { path: '/modifiers/new', element: GroupForm },
+                    { path: '/modifiers/:id', element: GroupForm },
+                    {
+                        path: '/menu',
+                        element: page(
+                            () => import('@/features/catalog/BranchMenuPage'),
+                        ),
+                    },
                     {
                         path: '/branches',
                         element: page(

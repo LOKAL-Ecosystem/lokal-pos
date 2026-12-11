@@ -84,7 +84,7 @@ test('me describes the role, permissions and branches', function () {
     $this->actingAs(staff(RoleName::Manager, $org, $a))->getJson('/api/v1/me')
         ->assertOk()
         ->assertJsonPath('data.role', 'manager')
-        ->assertJsonPath('data.permissions', ['employees.manage', 'employees.view', 'users.manage'])
+        ->assertJsonPath('data.permissions', ['catalog.branch_pricing', 'employees.manage', 'employees.view', 'users.manage'])
         ->assertJsonCount(1, 'data.branches')
         ->assertJsonPath('data.organization.timezone', 'Asia/Jakarta');
 });

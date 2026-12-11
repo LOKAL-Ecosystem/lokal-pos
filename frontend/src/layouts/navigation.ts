@@ -1,4 +1,6 @@
 import {
+    BookOpen,
+    Coffee,
     LayoutDashboard,
     type LucideIcon,
     ShieldCheck,
@@ -17,6 +19,18 @@ export type NavItem = {
 // Only modules that exist appear here.
 export const navigation: NavItem[] = [
     { to: '/', label: 'Dasbor', icon: LayoutDashboard, permissions: [] },
+    {
+        to: '/products',
+        label: 'Produk',
+        icon: Coffee,
+        permissions: ['catalog.manage'],
+    },
+    {
+        to: '/menu',
+        label: 'Menu cabang',
+        icon: BookOpen,
+        permissions: ['catalog.branch_pricing'],
+    },
     {
         to: '/branches',
         label: 'Cabang',
