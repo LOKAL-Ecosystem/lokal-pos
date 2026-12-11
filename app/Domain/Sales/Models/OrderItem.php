@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $unit_price
  * @property string $gross_amount
  * @property string $discount
+ * @property string|null $discount_type
+ * @property string|null $discount_value
  * @property string $allocated_order_discount
  * @property string $line_total
  * @property string $unit_cost
@@ -38,6 +40,7 @@ class OrderItem extends Model
             'unit_price' => 'decimal:2',
             'gross_amount' => 'decimal:2',
             'discount' => 'decimal:2',
+            'discount_value' => 'decimal:2',
             'allocated_order_discount' => 'decimal:2',
             'line_total' => 'decimal:2',
             'unit_cost' => 'decimal:6',

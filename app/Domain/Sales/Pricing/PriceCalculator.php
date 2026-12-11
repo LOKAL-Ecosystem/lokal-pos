@@ -22,6 +22,7 @@ class PriceCalculator
      * @param  list<array{unit_price: BigDecimal, quantity: int, discount: array{type: string, value: string}|null}>  $lines
      *                                                                                                                        unit_price includes the chosen modifiers
      * @param  array{type: string, value: string}|null  $orderDiscount
+     * @param  bool  $clamp  shrink an oversized discount instead of refusing it
      * @return Totals
      *
      * @throws ValidationException when a discount is larger than what it applies to
@@ -33,6 +34,7 @@ class PriceCalculator
         string $taxRate,
         bool $taxInclusive,
         bool $taxOnService,
+        bool $clamp = false,
     ): array {
         $zero = BigDecimal::of(0);
         $result = [];
@@ -40,7 +42,7 @@ class PriceCalculator
 
         foreach ($lines as $index => $line) {
             $lineGross = self::rupiah($line['unit_price']->multipliedBy($line['quantity']));
-            $discount = self::discount($line['discount'], $lineGross, "items.{$index}.discount.value");
+            $discount = self::discount($line['discount'], $lineGross, "items.{$index}.discount.value", $clamp);
 
             $result[] = ['gross' => $lineGross, 'discount' => $discount, 'allocated' => $zero, 'total' => $lineGross->minus($discount)];
             $gross = $gross->plus($lineGross);
@@ -48,7 +50,7 @@ class PriceCalculator
             $subtotal = $subtotal->plus($lineGross->minus($discount));
         }
 
-        $off = self::discount($orderDiscount, $subtotal, 'discount.value');
+        $off = self::discount($orderDiscount, $subtotal, 'discount.value', $clamp);
 
         if ($off->isPositive()) {
             // Rounding the running total, not each share, makes the shares add up.
@@ -92,7 +94,7 @@ class PriceCalculator
     }
 
     /** @param array{type: string, value: string}|null $discount */
-    private static function discount(?array $discount, BigDecimal $base, string $field): BigDecimal
+    private static function discount(?array $discount, BigDecimal $base, string $field, bool $clamp): BigDecimal
     {
         if ($discount === null) {
             return BigDecimal::of(0);
@@ -101,6 +103,10 @@ class PriceCalculator
         $amount = $discount['type'] === 'percent'
             ? self::percent($base, $discount['value'])
             : self::rupiah(BigDecimal::of($discount['value']));
+
+        if ($amount->isGreaterThan($base) && $clamp) {
+            return $base;
+        }
 
         if ($amount->isGreaterThan($base)) {
             throw ValidationException::withMessages([$field => 'Diskon melebihi nilai yang didiskon.']);

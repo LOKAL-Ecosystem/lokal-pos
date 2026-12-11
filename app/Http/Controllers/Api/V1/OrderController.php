@@ -5,16 +5,21 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Sales\Actions\BuildCart;
+use App\Domain\Sales\Actions\ChangeOpenBill;
 use App\Domain\Sales\Actions\PayOrder;
 use App\Domain\Sales\Actions\PlaceOrder;
+use App\Domain\Sales\Actions\PrintReceipt;
 use App\Domain\Sales\Actions\StockShortages;
+use App\Domain\Sales\Enums\PaymentStatus;
 use App\Domain\Sales\Models\Order;
 use App\Domain\Sales\Pricing\CartLine;
 use App\Domain\Sales\Pricing\PriceCalculator;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\AddItemsRequest;
 use App\Http\Requests\Api\V1\CartRequest;
 use App\Http\Requests\Api\V1\OrderRequest;
 use App\Http\Requests\Api\V1\PaymentRequest;
+use App\Http\Requests\Api\V1\RemoveItemRequest;
 use App\Http\Resources\OrderResource;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +29,39 @@ use Illuminate\Support\Facades\Gate;
 
 class OrderController extends Controller
 {
+    /** Open bills, or the latest receipts. */
+    public function index(Request $request, Branch $branch): JsonResponse
+    {
+        Gate::authorize(Permission::SalesOperate->value);
+        $status = PaymentStatus::tryFrom($request->string('payment_status')->value()) ?? PaymentStatus::Unpaid;
+
+        $orders = Order::query()
+            ->where('branch_id', $branch->id)
+            ->where('payment_status', $status)
+            ->with('table', 'cashier')
+            ->withSum('items', 'quantity')
+            ->latest($status === PaymentStatus::Paid ? 'paid_at' : 'created_at')
+            ->latest('id')
+            ->paginate($this->perPage($request));
+
+        return response()->json([
+            'data' => collect($orders->items())->map(fn (Order $order): array => [
+                'id' => $order->id,
+                'order_number' => $order->order_number,
+                'receipt_number' => $order->receipt_number,
+                'type' => $order->type,
+                'table' => $order->table?->name,
+                'customer_name' => $order->customer_name,
+                'cashier' => $order->cashier->name,
+                'quantity' => (int) $order->getAttribute('items_sum_quantity'),
+                'total' => $order->total,
+                'created_at' => $order->created_at->toIso8601String(),
+                'paid_at' => $order->paid_at?->toIso8601String(),
+            ]),
+            'meta' => ['current_page' => $orders->currentPage(), 'last_page' => $orders->lastPage(), 'per_page' => $orders->perPage(), 'total' => $orders->total()],
+        ]);
+    }
+
     /** Prices a cart without saving anything. */
     public function quote(CartRequest $request, Branch $branch, BuildCart $build, StockShortages $shortages): JsonResponse
     {
@@ -51,6 +89,8 @@ class OrderController extends Controller
             'total' => $money($totals['total']),
             // What is due if all of it is paid in cash.
             'cash_total' => $money(PriceCalculator::roundCash($totals['total'], $branch->cash_rounding)),
+            'cash_rounding' => $branch->cash_rounding,
+            'allow_open_bill' => $branch->allow_open_bill,
             'shortages' => $shortages($branch, $cart->consumption()),
         ]]);
     }
@@ -81,12 +121,62 @@ class OrderController extends Controller
             $branch,
             $this->actor($request),
             array_values($request->validated('payments')),
+            (string) $request->string('expected_total'),
             $request->string('idempotency_key')->value(),
         ));
     }
 
+    public function addItems(AddItemsRequest $request, Branch $branch, Order $order, ChangeOpenBill $bills): OrderResource
+    {
+        abort_unless($order->branch_id === $branch->id, 404);
+
+        return $this->present($bills->add(
+            $order,
+            $branch,
+            $this->actor($request),
+            array_values($request->validated('items')),
+            $request->string('idempotency_key')->value(),
+        ));
+    }
+
+    public function removeItem(RemoveItemRequest $request, Branch $branch, Order $order, int $item, ChangeOpenBill $bills): OrderResource
+    {
+        abort_unless($order->branch_id === $branch->id, 404);
+
+        return $this->present($bills->remove(
+            $order,
+            $branch,
+            $this->actor($request),
+            $item,
+            $request->integer('quantity'),
+            $request->string('reason')->value(),
+            $request->boolean('wasted'),
+            $request->string('idempotency_key')->value(),
+        ));
+    }
+
+    /** What goes on paper. Each call is one print, and is logged. */
+    public function receipt(Request $request, Branch $branch, Order $order, PrintReceipt $print): JsonResponse
+    {
+        Gate::authorize(Permission::SalesOperate->value);
+        abort_unless($order->branch_id === $branch->id, 404);
+
+        $copy = $print($order, $this->actor($request));
+        $settings = $branch->receipt_settings ?? [];
+
+        return response()->json(['data' => [
+            'copy' => $copy,
+            'business' => $branch->organization->name,
+            'branch' => ['name' => $branch->name, 'address' => $branch->address, 'phone' => $branch->phone],
+            'header' => $settings['header'] ?? null,
+            'footer' => $settings['footer'] ?? null,
+            'paper_width' => (int) ($settings['paper_width'] ?? 80),
+            'order' => $this->present($order),
+        ]]);
+    }
+
     private function present(Order $order): OrderResource
     {
-        return new OrderResource($order->refresh()->load('cashier', 'items.modifiers', 'payments'));
+        return new OrderResource($order->refresh()->load('branch', 'table', 'cashier', 'items.modifiers', 'payments'));
     }
 }

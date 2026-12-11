@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Domain\Identity\Models\Branch;
+use Illuminate\Validation\Rule;
+
 class OrderRequest extends CartRequest
 {
     use ValidatesPayments;
@@ -14,9 +17,14 @@ class OrderRequest extends CartRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        $branch = $this->route('branch');
+
         return [
             ...parent::rules(),
             'uuid' => ['required', 'uuid'],
+            'dining_table_id' => ['nullable', 'prohibited_unless:type,dine_in', 'integer', Rule::exists('dining_tables', 'id')
+                ->where('branch_id', $branch instanceof Branch ? $branch->id : null)
+                ->where('is_active', true)],
             'customer_name' => ['nullable', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:255'],
             // The total the customer was shown, before cash rounding.

@@ -25,6 +25,7 @@ class OrderResource extends JsonResource
             'order_number' => $this->order_number,
             'receipt_number' => $this->receipt_number,
             'type' => $this->type,
+            'table' => $this->table?->name,
             'status' => $this->status,
             'payment_status' => $this->payment_status,
             'customer_name' => $this->customer_name,
@@ -38,6 +39,8 @@ class OrderResource extends JsonResource
             'tax_inclusive' => $this->tax_inclusive,
             'rounding' => $this->rounding,
             'total' => $this->total,
+            // Needed to work out the cash due while the bill is unpaid.
+            'cash_rounding' => $this->branch->cash_rounding,
             'created_at' => $this->created_at->toIso8601String(),
             'paid_at' => $this->paid_at?->toIso8601String(),
             'items' => $this->items->map(fn (OrderItem $item): array => [

@@ -72,6 +72,14 @@ Events (kitchen broadcast, loyalty, notifications) fire after commit.
 
 **Insufficient stock:** blocked by default, checked before money is taken. An open bill is checked when it is placed; paying it never fails on stock, because it has been served. A branch may allow negative stock. A payment already confirmed by a gateway is never rejected; it posts and raises an alert.
 
+## 4.4a Open bills, tables and receipts
+
+- A bill needs a table or a customer name. A table may hold several bills.
+- Any seller may add to an unpaid order. Taking items off needs `sales.manage` and a reason; the approver says whether they were already made, and if so their ingredients are posted as waste. The last item cannot be removed (that is a cancellation, step 3d).
+- A changed bill is priced again from the prices and rates it already carries; added items take the current menu price. A discount larger than what is left shrinks with it.
+- Paying states the total the cashier saw; if the bill changed in between, payment is refused.
+- Receipts print through the browser (58 or 80 mm). Every print is logged, a second one is marked as a copy, and an unpaid bill prints as unpaid.
+
 ## 4.5 Cancel, void, refund
 
 | Action | When | Effect |

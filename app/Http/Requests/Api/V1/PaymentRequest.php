@@ -24,6 +24,8 @@ class PaymentRequest extends FormRequest
     {
         return [
             ...$this->paymentRules(['required', 'array', 'min:1', 'max:5']),
+            // The total on the bill the cashier is looking at.
+            'expected_total' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
             'idempotency_key' => ['required', 'string', 'max:64'],
         ];
     }

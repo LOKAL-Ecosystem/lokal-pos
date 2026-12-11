@@ -132,6 +132,10 @@ erDiagram
 
 **payments**: `order_id`, `cash_register_session_id`, `user_id`, `method` (cash, qris, bank_transfer, card, ewallet), `amount`, `tendered`, `change_amount`, `reference`, `status` (confirmed; pending, failed and voided later), `paid_at`. Gateway columns (`provider`, `provider_reference`) arrive with the gateway.
 
+**dining_tables**: `branch_id`, `name` (unique per branch), `is_active`.
+
+**order_changes** (append-only): items added to or removed from an unpaid order, `user_id`, `reason`, `wasted`, `idempotency_key` unique per order. A removal posted as waste is the ledger's reference.
+
 **order_item_consumptions**: what a line takes from stock, fixed when the order is placed; `unit_cost` is filled in when stock is deducted.
 
 **recipes / recipe_items**: a recipe belongs to one variant or one modifier. An item has `ingredient_id` and `quantity`, or on a modifier `replaces_ingredient_id` with no quantity.

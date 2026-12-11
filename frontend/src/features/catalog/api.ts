@@ -69,6 +69,13 @@ export type BranchMenu = {
         name: string;
         image_url: string | null;
         variants: MenuVariant[];
+        modifier_groups: {
+            id: number;
+            name: string;
+            min_select: number;
+            max_select: number;
+            modifiers: { id: number; name: string; price: string }[];
+        }[];
     }[];
 };
 

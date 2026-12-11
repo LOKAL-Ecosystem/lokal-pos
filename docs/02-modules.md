@@ -33,7 +33,8 @@
 | View stock | ✓ | B | B | – | – |
 | Create stock operations | ✓ | B | B | – | – |
 | Approve adjustment, opname, transfer | ✓ | B | B | – | – |
-| Sell and take payment | ✓ | B | B | B | – |
+| Sell, take payment, add to an open bill | ✓ | B | B | B | – |
+| Tables, taking items off an open bill | ✓ | B | B | – | – |
 | Discount above cashier limit | ✓ | B | B | – | – |
 | Void or refund | ✓ | B | B | request | – |
 | Kitchen queue | ✓ | B | B | B | B |

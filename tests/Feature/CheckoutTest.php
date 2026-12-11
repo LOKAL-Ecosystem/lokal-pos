@@ -219,7 +219,7 @@ test('discounts above the branch limit need a manager', function () {
 test('an open bill is served first and paid later, once', function () {
     $shop = shop(beansIn: '40');
     ['a' => $a, 'owner' => $owner] = $shop;
-    $bill = sale($shop, ['payments' => []]);
+    $bill = sale($shop, ['payments' => [], 'customer_name' => 'Dina']);
 
     checkout($shop, $bill)->assertJsonValidationErrors('payments');
     $a->update(['allow_open_bill' => true]);
@@ -241,6 +241,7 @@ test('an open bill is served first and paid later, once', function () {
     actingAs($shop['cashier']);
     $pay = fn (string $key, string $tendered = '50000') => postJson(ordersUrl($a->id, "/{$id}/payments"), [
         'payments' => [['method' => 'cash', 'tendered' => $tendered]],
+        'expected_total' => '45738',
     ], ['Idempotency-Key' => $key]);
 
     $pay('pay-1')->assertOk()->assertJsonPath('data.payment_status', 'paid')->assertJsonPath('data.total', '45700.00');
@@ -284,4 +285,92 @@ test('the order discount is shared out without losing a rupiah', function () {
         // Tax inside the price is taken out of it, not added.
         ->and((string) $result['tax'])->toBe('2874')
         ->and((string) PriceCalculator::roundCash(BigDecimal::of('45750'), 100))->toBe('45800');
+});
+
+/** An open bill of two coffees at table "Meja 1", 10% off. */
+function openBill(array $shop): array
+{
+    $shop['a']->update(['allow_open_bill' => true]);
+    $table = actingAs($shop['owner'])->postJson("/api/v1/branches/{$shop['a']->id}/tables", ['name' => 'Meja 1', 'is_active' => true])->assertCreated()->json('data.id');
+    actingAs($shop['cashier']);
+
+    return [
+        'table' => $table,
+        'id' => checkout($shop, sale($shop, ['payments' => [], 'dining_table_id' => $table]))->assertCreated()->assertJsonPath('data.table', 'Meja 1')->json('data.id'),
+    ];
+}
+
+test('a cashier adds to a bill, a manager takes off it', function () {
+    $shop = shop();
+    ['a' => $a, 'organization' => $org] = $shop;
+    ['id' => $id, 'table' => $table] = openBill($shop);
+    $url = ordersUrl($a->id, "/{$id}");
+    $more = ['items' => [['variant_id' => $shop['variant'], 'quantity' => 1, 'modifier_ids' => [$shop['shot']]]]];
+
+    // 44,000 + 27,000, still 10% off: 63,900 plus 5% service and 10% tax.
+    postJson("{$url}/items", $more, ['Idempotency-Key' => 'add-1'])->assertOk()->assertJsonPath('data.total', '73805.00');
+    postJson("{$url}/items", $more, ['Idempotency-Key' => 'add-1'])->assertOk()->assertJsonCount(2, 'data.items');
+    postJson("{$url}/items", ['items' => [['variant_id' => $shop['variant'], 'quantity' => 5]]], ['Idempotency-Key' => 'add-1'])->assertConflict();
+
+    getJson("/api/v1/branches/{$a->id}/tables")->assertJsonPath('data.0.open_bills', 1);
+    getJson(ordersUrl($a->id).'?payment_status=unpaid')->assertJsonPath('data.0.quantity', 3)->assertJsonPath('data.0.table', 'Meja 1');
+
+    $first = getJson($url)->json('data.items.0.id');
+    $remove = fn (int $quantity, string $key, bool $wasted = true) => postJson("{$url}/items/{$first}/remove", ['quantity' => $quantity, 'reason' => 'Salah pesan', 'wasted' => $wasted], ['Idempotency-Key' => $key]);
+
+    $remove(1, 'x')->assertForbidden();
+    actingAs(staff(RoleName::Manager, $org, $a));
+    $remove(3, 'r0')->assertJsonValidationErrors('quantity');
+
+    // One coffee was already made: its 18 g of beans are gone as waste.
+    $remove(1, 'r1')->assertOk()->assertJsonPath('data.items.0.quantity', 1);
+    $remove(1, 'r1')->assertOk()->assertJsonPath('data.items.0.quantity', 1);
+    expect(balance($a, $shop['beans'])->quantity)->toBe('982.000');
+    // The other never was: nothing leaves stock for it, and the line goes.
+    $total = $remove(1, 'r2', false)->assertOk()->assertJsonCount(1, 'data.items')->json('data.total');
+    expect(balance($a, $shop['beans'])->quantity)->toBe('982.000');
+
+    $last = getJson($url)->json('data.items.0.id');
+    postJson("{$url}/items/{$last}/remove", ['quantity' => 1, 'reason' => 'x', 'wasted' => false], ['Idempotency-Key' => 'r3'])->assertConflict();
+    assertDatabaseCount('order_changes', 3);
+
+    // The cashier who saw the old total is stopped; the new one goes through and takes only what is left.
+    actingAs($shop['cashier']);
+    $pay = fn (string $expected, string $key) => postJson("{$url}/payments", ['payments' => [['method' => 'cash', 'tendered' => '100000']], 'expected_total' => $expected], ['Idempotency-Key' => $key]);
+    $pay('73805', 'p1')->assertJsonValidationErrors('expected_total');
+    $pay($total, 'p2')->assertOk();
+    expect(balance($a, $shop['beans'])->quantity)->toBe('955.000');
+    expectLedgerToMatchBalances();
+
+    postJson("{$url}/items", $more, ['Idempotency-Key' => 'add-2'])->assertConflict();
+    getJson("/api/v1/branches/{$a->id}/tables")->assertJsonPath('data.0.open_bills', 0);
+    getJson(ordersUrl($a->id).'?payment_status=paid')->assertJsonPath('data.0.id', $id);
+    expect($table)->toBeInt();
+});
+
+test('a bill needs a table or a name, and a table in use stays', function () {
+    $shop = shop();
+    ['a' => $a, 'b' => $b, 'owner' => $owner] = $shop;
+    ['table' => $table] = openBill($shop);
+
+    checkout($shop, sale($shop, ['payments' => []]))->assertJsonValidationErrors('customer_name');
+    checkout($shop, sale($shop, ['type' => 'takeaway', 'dining_table_id' => $table]))->assertJsonValidationErrors('dining_table_id');
+    // A second bill on the same table is its own tab.
+    checkout($shop, sale($shop, ['payments' => [], 'dining_table_id' => $table]))->assertCreated();
+
+    postJson("/api/v1/branches/{$a->id}/tables", ['name' => 'Meja 2', 'is_active' => true])->assertForbidden();
+    actingAs($owner)->putJson("/api/v1/branches/{$a->id}/tables/{$table}", ['name' => 'Meja 1', 'is_active' => false])->assertConflict();
+    actingAs($owner)->putJson("/api/v1/branches/{$b->id}/tables/{$table}", ['name' => 'Meja 1', 'is_active' => true])->assertNotFound();
+});
+
+test('a second receipt is marked as a copy', function () {
+    $shop = shop();
+    $shop['a']->update(['receipt_settings' => ['footer' => 'Terima kasih', 'paper_width' => 58]]);
+    $id = checkout($shop, sale($shop))->json('data.id');
+    $print = fn () => postJson(ordersUrl($shop['a']->id, "/{$id}/receipt"));
+
+    $print()->assertOk()->assertJsonPath('data.copy', false)->assertJsonPath('data.paper_width', 58)
+        ->assertJsonPath('data.footer', 'Terima kasih')->assertJsonPath('data.order.total', '45700.00');
+    $print()->assertJsonPath('data.copy', true);
+    expect(ActivityLog::query()->whereIn('action', ['receipt.printed', 'receipt.reprinted'])->count())->toBe(2);
 });

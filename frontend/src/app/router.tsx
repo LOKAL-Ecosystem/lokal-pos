@@ -5,6 +5,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
+import { PosLayout } from '@/layouts/PosLayout';
 import { GuestOnly, RequireUser } from './guards';
 
 // Management screens load on first visit.
@@ -39,6 +40,41 @@ export const router = createBrowserRouter([
     {
         element: <RequireUser />,
         children: [
+            {
+                element: <PosLayout />,
+                children: [
+                    {
+                        path: '/pos',
+                        element: page(
+                            () => import('@/features/pos/SellPage'),
+                        ),
+                    },
+                    {
+                        path: '/pos/bills',
+                        element: page(
+                            () => import('@/features/pos/BillsPage'),
+                        ),
+                    },
+                    {
+                        path: '/pos/bills/:id',
+                        element: page(
+                            () => import('@/features/pos/BillPage'),
+                        ),
+                    },
+                    {
+                        path: '/pos/receipts',
+                        element: page(
+                            () => import('@/features/pos/ReceiptsPage'),
+                        ),
+                    },
+                    {
+                        path: '/pos/tables',
+                        element: page(
+                            () => import('@/features/pos/TablesPage'),
+                        ),
+                    },
+                ],
+            },
             {
                 element: <DashboardLayout />,
                 children: [

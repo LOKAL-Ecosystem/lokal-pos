@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CashRegisterController;
 use App\Http\Controllers\Api\V1\CashSessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DiningTableController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\IngredientController;
 use App\Http\Controllers\Api\V1\InventoryController;
@@ -72,10 +73,16 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('cash-sessions/{cashSession}/movements', [CashSessionController::class, 'storeMovement'])->name('cash-sessions.movements.store');
         Route::post('cash-sessions/{cashSession}/close', [CashSessionController::class, 'close'])->name('cash-sessions.close');
 
+        Route::apiResource('tables', DiningTableController::class)->only('index', 'store', 'update');
+
+        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
         Route::post('orders/quote', [OrderController::class, 'quote'])->name('orders.quote');
         Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
         Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('orders/{order}/payments', [OrderController::class, 'pay'])->name('orders.payments.store');
+        Route::post('orders/{order}/items', [OrderController::class, 'addItems'])->name('orders.items.store');
+        Route::post('orders/{order}/items/{item}/remove', [OrderController::class, 'removeItem'])->whereNumber('item')->name('orders.items.remove');
+        Route::post('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
     });
 
     Route::get('products/{product}/recipes', [RecipeController::class, 'product'])->name('products.recipes');

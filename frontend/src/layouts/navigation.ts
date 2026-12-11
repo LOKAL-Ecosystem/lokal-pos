@@ -5,6 +5,7 @@ import {
     Package,
     type LucideIcon,
     ShieldCheck,
+    ShoppingCart,
     Store,
     Users,
     Wallet,
@@ -21,6 +22,12 @@ export type NavItem = {
 // Only modules that exist appear here.
 export const navigation: NavItem[] = [
     { to: '/', label: 'Dasbor', icon: LayoutDashboard, permissions: [] },
+    {
+        to: '/pos',
+        label: 'Kasir',
+        icon: ShoppingCart,
+        permissions: ['sales.operate'],
+    },
     {
         to: '/cash',
         label: 'Kas',

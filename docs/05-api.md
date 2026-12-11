@@ -54,15 +54,16 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 | `GET /branches/{b}/cash-sessions`, `/current`, `/{id}` | History, own open session, detail with totals and movements |
 | `POST /branches/{b}/cash-sessions/open`, `/{id}/close` | Open and reconcile |
 | `POST /branches/{b}/cash-sessions/{id}/movements` † | Pay in or out |
-| `CRUD /branches/{b}/tables` | Tables |
+| `GET, POST /branches/{b}/tables`, `PUT /{id}` | Tables, with their count of open bills; deactivated, never deleted |
 | `POST /branches/{b}/orders/quote` | Calculate totals without saving |
 | `POST /branches/{b}/orders` † | Create order, optionally with payments (one-step checkout) |
 | `GET /branches/{b}/orders/{id}` | One order |
-| `GET /branches/{b}/orders`; `PATCH /{id}` | History; edit open bill (steps 3c, 3d) |
+| `GET /branches/{b}/orders?payment_status=unpaid\|paid` | Open bills or latest receipts; full history with filters in 3d |
+| `POST /branches/{b}/orders/{id}/items` †, `/items/{item}/remove` † | Add to or take off an open bill |
 | `POST /branches/{b}/orders/{id}/payments` † | Pay an open bill (split supported) |
 | `POST /branches/{b}/orders/{id}/cancel`, `/void` † | Cancel, void |
 | `POST /branches/{b}/orders/{id}/refunds` †, `/refunds/{id}/approve` | Refunds |
-| `GET /branches/{b}/orders/{id}/receipt` | Receipt data (print and reprint, logged) |
+| `POST /branches/{b}/orders/{id}/receipt` | Receipt data; each call is one print and is logged |
 | `GET /branches/{b}/kitchen/orders`, `PATCH /{id}/status` | Kitchen |
 
 Order body: `uuid`, `type`, `items[{variant_id, quantity, modifier_ids, discount{type,value}, notes}]`, `discount`, `customer_name`, `notes`, `expected_total`, `payments[{method, amount, tendered, reference}]` (cash has no `amount`: it settles the rest). A repeated order answers 200 with the first result.

@@ -72,3 +72,25 @@
 .table thead th {
     color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
 }
+
+/* Printing shows the receipt and nothing else. */
+.print-root {
+    display: none;
+}
+
+@media print {
+    body > *:not(.print-root) {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .print-root {
+        display: block;
+        padding: 2mm;
+        color: #000;
+        font: 11px/1.4 ui-monospace, 'Courier New', monospace;
+    }
+}

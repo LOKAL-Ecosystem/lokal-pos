@@ -22,6 +22,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $receipt_number
  * @property CarbonImmutable $business_date
  * @property OrderType $type
+ * @property int|null $dining_table_id
+ * @property string|null $discount_type
+ * @property string|null $discount_value
+ * @property int $receipt_prints
  * @property string|null $customer_name
  * @property string|null $notes
  * @property OrderStatus $status
@@ -49,7 +53,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $stock_deducted_at
  * @property CarbonImmutable $created_at
+ * @property-read Branch $branch
  * @property-read User $cashier
+ * @property-read DiningTable|null $table
  * @property-read Collection<int, OrderItem> $items
  * @property-read Collection<int, Payment> $payments
  */
@@ -68,6 +74,7 @@ class Order extends Model
             'gross_amount' => 'decimal:2',
             'item_discount' => 'decimal:2',
             'order_discount' => 'decimal:2',
+            'discount_value' => 'decimal:2',
             'service_charge' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'rounding' => 'decimal:2',
@@ -88,6 +95,12 @@ class Order extends Model
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /** @return BelongsTo<DiningTable, $this> */
+    public function table(): BelongsTo
+    {
+        return $this->belongsTo(DiningTable::class, 'dining_table_id');
     }
 
     /** @return BelongsTo<User, $this> */

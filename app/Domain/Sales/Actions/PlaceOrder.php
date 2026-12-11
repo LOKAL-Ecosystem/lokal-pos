@@ -27,6 +27,7 @@ class PlaceOrder
         private DocumentNumber $numbers,
         private TakingMoney $money,
         private SettleOrder $settle,
+        private SaveLines $lines,
     ) {}
 
     /**
@@ -63,7 +64,7 @@ class PlaceOrder
                 }
 
                 if ($session === null) {
-                    $this->checkOpenBill($branch, $cart);
+                    $this->checkOpenBill($branch, $cart, $input);
                 }
 
                 $order = $this->save($branch, $user, $cart, $input, $key, $hash);
@@ -100,10 +101,15 @@ class PlaceOrder
         return $order;
     }
 
-    private function checkOpenBill(Branch $branch, Cart $cart): void
+    /** @param array<string, mixed> $input */
+    private function checkOpenBill(Branch $branch, Cart $cart, array $input): void
     {
         if (! $branch->allow_open_bill || $cart->type !== OrderType::DineIn) {
             throw ValidationException::withMessages(['payments' => 'Pesanan ini harus dibayar langsung.']);
+        }
+
+        if (($input['dining_table_id'] ?? null) === null && blank($input['customer_name'] ?? null)) {
+            throw ValidationException::withMessages(['customer_name' => 'Isi meja atau nama pelanggan supaya tagihan bisa dicari.']);
         }
 
         // It will be served before it is paid, so stock is checked now.
@@ -128,6 +134,7 @@ class PlaceOrder
             'order_number' => $this->numbers->next($branch, DocumentNumber::ORDER, $date),
             'business_date' => $date->toDateString(),
             'type' => $cart->type,
+            'dining_table_id' => $input['dining_table_id'] ?? null,
             'customer_name' => $input['customer_name'] ?? null,
             'notes' => $input['notes'] ?? null,
             // Nothing for the kitchen means nothing left to do.
@@ -137,6 +144,8 @@ class PlaceOrder
             'gross_amount' => $money($totals['gross']),
             'item_discount' => $money($totals['item_discount']),
             'order_discount' => $money($totals['order_discount']),
+            'discount_type' => $input['discount']['type'] ?? null,
+            'discount_value' => $input['discount']['value'] ?? null,
             'service_charge' => $money($totals['service_charge']),
             'tax_amount' => $money($totals['tax']),
             'total' => $money($totals['total']),
@@ -150,35 +159,7 @@ class PlaceOrder
             'completed_at' => $cart->needsPreparation ? null : now(),
         ]);
 
-        foreach ($cart->lines as $index => $line) {
-            $item = $order->items()->create([
-                'product_variant_id' => $line->variant->id,
-                'product_name' => $line->variant->product->name,
-                'variant_name' => $line->variant->name,
-                'category_name' => $line->variant->product->category->name,
-                'quantity' => $line->quantity,
-                'unit_price' => $money($line->unitPrice),
-                'gross_amount' => $money($totals['lines'][$index]['gross']),
-                'discount' => $money($totals['lines'][$index]['discount']),
-                'allocated_order_discount' => $money($totals['lines'][$index]['allocated']),
-                'line_total' => $money($totals['lines'][$index]['total']),
-                'unit_cost' => (string) $line->baseCost->toScale(6),
-                'notes' => $line->notes,
-            ]);
-
-            foreach ($line->modifiers as $chosen) {
-                $item->modifiers()->create([
-                    'modifier_id' => $chosen['modifier']->id,
-                    'group_name' => $chosen['group'],
-                    'name' => $chosen['modifier']->name,
-                    'price' => $chosen['modifier']->price,
-                ]);
-            }
-
-            foreach ($line->consumption as $ingredient => $quantity) {
-                $item->consumptions()->create(['ingredient_id' => $ingredient, 'quantity' => (string) $quantity->toScale(3)]);
-            }
-        }
+        ($this->lines)($order, $cart);
 
         return $order;
     }
