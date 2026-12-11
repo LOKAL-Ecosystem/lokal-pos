@@ -87,7 +87,7 @@ class StockLedger
         });
     }
 
-    private function shortage(int $ingredientId, BigDecimal $available): string
+    public function shortage(int $ingredientId, BigDecimal $available): string
     {
         $ingredient = Ingredient::withTrashed()->findOrFail($ingredientId);
         // Written the Indonesian way, without the trailing zeros: 3.000 or 2,5.

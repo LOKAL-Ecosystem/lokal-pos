@@ -5,6 +5,8 @@ namespace App\Domain\Workforce\Models;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
+use App\Domain\Sales\Enums\PaymentMethod;
+use App\Domain\Sales\Models\Payment;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -66,10 +68,9 @@ class CashSession extends Model
     }
 
     /**
-     * What should be in the drawer. Cash sales and refunds join this sum
-     * when checkout is built.
+     * What should be in the drawer. Cash refunds join this sum when refunds are built.
      *
-     * @return array{pay_in: BigDecimal, pay_out: BigDecimal, expected: BigDecimal}
+     * @return array{cash_sales: BigDecimal, pay_in: BigDecimal, pay_out: BigDecimal, expected: BigDecimal}
      */
     public function totals(): array
     {
@@ -77,10 +78,20 @@ class CashSession extends Model
             (string) $this->movements()->where('type', $type)->sum('amount'),
         )->toScale(2);
 
+        $sales = BigDecimal::of((string) Payment::query()
+            ->where('cash_register_session_id', $this->id)
+            ->where('method', PaymentMethod::Cash)
+            ->where('status', Payment::CONFIRMED)
+            ->sum('amount'))->toScale(2);
         $in = $sum(CashMovement::PAY_IN);
         $out = $sum(CashMovement::PAY_OUT);
 
-        return ['pay_in' => $in, 'pay_out' => $out, 'expected' => BigDecimal::of($this->opening_float)->plus($in)->minus($out)];
+        return [
+            'cash_sales' => $sales,
+            'pay_in' => $in,
+            'pay_out' => $out,
+            'expected' => BigDecimal::of($this->opening_float)->plus($sales)->plus($in)->minus($out),
+        ];
     }
 
     /** @return BelongsTo<Branch, $this> */

@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Domain\Sales\Models;
+
+use App\Domain\Identity\Models\Branch;
+use App\Domain\Identity\Models\User;
+use App\Domain\Sales\Enums\OrderStatus;
+use App\Domain\Sales\Enums\OrderType;
+use App\Domain\Sales\Enums\PaymentStatus;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * @property int $id
+ * @property string $uuid
+ * @property int $organization_id
+ * @property int $branch_id
+ * @property string $order_number
+ * @property string|null $receipt_number
+ * @property CarbonImmutable $business_date
+ * @property OrderType $type
+ * @property string|null $customer_name
+ * @property string|null $notes
+ * @property OrderStatus $status
+ * @property PaymentStatus $payment_status
+ * @property int $cashier_id
+ * @property int|null $cash_register_session_id
+ * @property string $gross_amount
+ * @property string $item_discount
+ * @property string $order_discount
+ * @property string $service_charge
+ * @property string $tax_amount
+ * @property string $rounding
+ * @property string $total what is due, rounding included
+ * @property string $cogs_total
+ * @property string $tax_rate
+ * @property bool $tax_inclusive
+ * @property bool $tax_on_service
+ * @property string $service_charge_rate
+ * @property string $idempotency_key
+ * @property string $request_hash
+ * @property string|null $payment_key
+ * @property string|null $payment_hash
+ * @property CarbonImmutable|null $confirmed_at
+ * @property CarbonImmutable|null $completed_at
+ * @property CarbonImmutable|null $paid_at
+ * @property CarbonImmutable|null $stock_deducted_at
+ * @property CarbonImmutable $created_at
+ * @property-read User $cashier
+ * @property-read Collection<int, OrderItem> $items
+ * @property-read Collection<int, Payment> $payments
+ */
+class Order extends Model
+{
+    protected $guarded = [];
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'business_date' => 'date',
+            'type' => OrderType::class,
+            'status' => OrderStatus::class,
+            'payment_status' => PaymentStatus::class,
+            'gross_amount' => 'decimal:2',
+            'item_discount' => 'decimal:2',
+            'order_discount' => 'decimal:2',
+            'service_charge' => 'decimal:2',
+            'tax_amount' => 'decimal:2',
+            'rounding' => 'decimal:2',
+            'total' => 'decimal:2',
+            'cogs_total' => 'decimal:2',
+            'tax_rate' => 'decimal:2',
+            'tax_inclusive' => 'boolean',
+            'tax_on_service' => 'boolean',
+            'service_charge_rate' => 'decimal:2',
+            'confirmed_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'paid_at' => 'datetime',
+            'stock_deducted_at' => 'datetime',
+        ];
+    }
+
+    /** @return BelongsTo<Branch, $this> */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function cashier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cashier_id');
+    }
+
+    /** @return HasMany<OrderItem, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class)->orderBy('id');
+    }
+
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
+}

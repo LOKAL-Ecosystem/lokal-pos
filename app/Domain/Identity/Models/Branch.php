@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property bool $tax_on_service
  * @property string $service_charge_rate
  * @property int $cash_rounding
+ * @property string $cashier_discount_limit
  * @property bool $allow_negative_stock
  * @property bool $allow_open_bill
  * @property array<string, mixed>|null $receipt_settings
@@ -38,7 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable([
     'code', 'name', 'address', 'phone', 'manager_employee_id', 'operating_hours', 'timezone',
     'is_active', 'tax_rate', 'tax_inclusive', 'tax_on_service', 'service_charge_rate',
-    'cash_rounding', 'allow_negative_stock', 'allow_open_bill', 'receipt_settings',
+    'cash_rounding', 'cashier_discount_limit', 'allow_negative_stock', 'allow_open_bill', 'receipt_settings',
 ])]
 #[UseFactory(BranchFactory::class)]
 #[UsePolicy(BranchPolicy::class)]
@@ -61,6 +62,7 @@ class Branch extends Model
             'tax_on_service' => 'boolean',
             'service_charge_rate' => 'decimal:2',
             'cash_rounding' => 'integer',
+            'cashier_discount_limit' => 'decimal:2',
             'allow_negative_stock' => 'boolean',
             'allow_open_bill' => 'boolean',
         ];

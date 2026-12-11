@@ -43,6 +43,7 @@ class CashSessionResource extends JsonResource
         $totals = $session->totals();
 
         return [
+            'cash_sales' => (string) $totals['cash_sales'],
             'pay_in' => (string) $totals['pay_in'],
             'pay_out' => (string) $totals['pay_out'],
             'expected_cash' => $session->isOpen() ? (string) $totals['expected'] : $session->expected_cash,

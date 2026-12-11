@@ -43,6 +43,7 @@ export const branchSchema = z.object({
     tax_on_service: z.boolean(),
     service_charge_rate: rate,
     cash_rounding: z.string(),
+    cashier_discount_limit: rate,
     allow_negative_stock: z.boolean(),
     allow_open_bill: z.boolean(),
     operating_hours: z.object({
@@ -75,6 +76,9 @@ export function toForm(branch?: Branch): BranchValues {
         tax_on_service: branch?.tax_on_service ?? true,
         service_charge_rate: String(Number(branch?.service_charge_rate ?? 0)),
         cash_rounding: String(branch?.cash_rounding ?? 0),
+        cashier_discount_limit: String(
+            Number(branch?.cashier_discount_limit ?? 0),
+        ),
         allow_negative_stock: branch?.allow_negative_stock ?? false,
         allow_open_bill: branch?.allow_open_bill ?? false,
         operating_hours: Object.fromEntries(

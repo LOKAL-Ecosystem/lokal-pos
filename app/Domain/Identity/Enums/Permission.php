@@ -21,6 +21,8 @@ enum Permission: string
     case InventoryApprove = 'inventory.approve';
     case CashOperate = 'cash.operate';
     case CashManage = 'cash.manage';
+    case SalesOperate = 'sales.operate';
+    case SalesDiscount = 'sales.discount';
     case RolesManage = 'roles.manage';
     case SettingsManage = 'settings.manage';
 
@@ -40,6 +42,8 @@ enum Permission: string
             self::InventoryApprove => 'Menyetujui penyesuaian dan opname',
             self::CashOperate => 'Membuka dan menutup kas sendiri',
             self::CashManage => 'Mengelola mesin kasir dan semua sesi kas',
+            self::SalesOperate => 'Berjualan dan menerima pembayaran',
+            self::SalesDiscount => 'Memberi diskon di atas batas kasir',
             self::RolesManage => 'Mengatur peran dan izin',
             self::SettingsManage => 'Mengubah pengaturan bisnis',
         };
@@ -60,8 +64,8 @@ enum Permission: string
             self::BranchesCreate, self::RolesManage, self::SettingsManage => [RoleName::Owner],
             self::BranchesUpdate, self::ActivityLogsView, self::CatalogManage => [RoleName::Owner, RoleName::Admin],
             self::EmployeesView, self::EmployeesManage, self::UsersManage, self::CatalogBranchPricing,
-            self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
-            self::CashOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
+            self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage, self::SalesDiscount => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
+            self::CashOperate, self::SalesOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
         };
     }
 }

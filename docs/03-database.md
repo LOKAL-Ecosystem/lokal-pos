@@ -113,7 +113,7 @@ erDiagram
 
 ## 3.8 Key tables
 
-**branches**: `code` (unique per organization), `name`, `address`, `phone`, `manager_employee_id`, `operating_hours` json, `timezone` null, `is_active`, `tax_rate`, `tax_inclusive`, `tax_on_service`, `service_charge_rate`, `cash_rounding`, `allow_negative_stock`, `allow_open_bill`, `receipt_settings` json.
+**branches**: `code` (unique per organization), `name`, `address`, `phone`, `manager_employee_id`, `operating_hours` json, `timezone` null, `is_active`, `tax_rate`, `tax_inclusive`, `tax_on_service`, `service_charge_rate`, `cash_rounding`, `cashier_discount_limit`, `allow_negative_stock`, `allow_open_bill`, `receipt_settings` json.
 
 **product_variants**: `product_id`, `name`, `sku` (unique per organization), `price`, `manual_cost` null (used when there is no recipe), `is_default`, `is_active`.
 
@@ -125,10 +125,14 @@ erDiagram
 - State: `status` (draft, confirmed, preparing, ready, completed, cancelled), `payment_status` (unpaid, partial, paid, partially_refunded, refunded, voided), `priority`
 - Amounts: `gross_amount`, `item_discount`, `order_discount`, `service_charge`, `tax_amount`, `rounding`, `total`, `cogs_total`, rate snapshots
 - Markers: `paid_at`, `stock_deducted_at`, `confirmed_at`, `ready_at`, `completed_at`, `cancelled_at`
+- Duplicate protection: `idempotency_key` and `request_hash`; `payment_key` and `payment_hash` for an open bill paid later
+- Built so far (step 3b): statuses confirmed and completed, payment unpaid and paid. Tables, customers, kitchen fields and the other states arrive with their steps
 
 **order_items**: snapshots `product_name`, `variant_name`, `category_name`, `unit_price`, `unit_cost`; plus `quantity`, `discount`, `allocated_order_discount`, `line_total`, `notes`, `kitchen_status`.
 
-**payments**: `order_id`, `method` (cash, qris, bank_transfer, card, ewallet), `amount`, `tendered`, `change`, `reference`, `status` (pending, confirmed, failed, voided), `provider`, `provider_reference`. Unique (`provider`, `provider_reference`).
+**payments**: `order_id`, `cash_register_session_id`, `user_id`, `method` (cash, qris, bank_transfer, card, ewallet), `amount`, `tendered`, `change_amount`, `reference`, `status` (confirmed; pending, failed and voided later), `paid_at`. Gateway columns (`provider`, `provider_reference`) arrive with the gateway.
+
+**order_item_consumptions**: what a line takes from stock, fixed when the order is placed; `unit_cost` is filled in when stock is deducted.
 
 **recipes / recipe_items**: a recipe belongs to one variant or one modifier. An item has `ingredient_id` and `quantity`, or on a modifier `replaces_ingredient_id` with no quantity.
 

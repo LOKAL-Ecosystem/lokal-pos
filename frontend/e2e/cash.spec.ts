@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+    callApi,
     expectNoSidewaysScroll,
     field,
     openPage,
@@ -108,14 +109,76 @@ test('closing short needs an explanation', async () => {
     await expectNoSidewaysScroll(cashier);
 });
 
-test('a manager closes a drawer left open', async () => {
-    await openDrawer('100000');
+test('a cash sale counts towards the drawer', async ({ browser }) => {
+    const owner = await openPage(browser);
+    await signIn(owner);
+    const branches = await callApi<{ data: { id: number; code: string }[] }>(
+        owner,
+        'GET',
+        '/branches',
+    );
+    const branch = branches.data.find((b) => b.code === 'JKT01')!.id;
 
+    // The discount limit is set on the branch form.
+    await owner.goto(`/branches/${branch}`);
+    await field(owner, 'Batas diskon kasir (%)').fill('10');
+    await button(owner, 'Simpan cabang').click();
+    await sees(owner, 'Cabang disimpan.');
+    await owner.goto(`/branches/${branch}`);
+    await expect(field(owner, 'Batas diskon kasir (%)')).toHaveValue('10');
+
+    const category = await callApi(owner, 'POST', '/categories', {
+        name: 'Kopi',
+    });
+    const product = await callApi<{ data: { variants: { id: number }[] } }>(
+        owner,
+        'POST',
+        '/products',
+        {
+            category_id: category.data.id,
+            name: 'Kopi tubruk',
+            needs_preparation: true,
+            is_active: true,
+            modifier_group_ids: [],
+            variants: [
+                {
+                    name: 'Reguler',
+                    price: '15000',
+                    is_default: true,
+                    is_active: true,
+                },
+            ],
+        },
+    );
+
+    await openDrawer('100000');
+    // The selling screen comes in the next step; the sale goes to the API.
+    await callApi(
+        cashier,
+        'POST',
+        `/branches/${branch}/orders`,
+        {
+            uuid: crypto.randomUUID(),
+            type: 'takeaway',
+            items: [{ variant_id: product.data.variants[0]!.id, quantity: 1 }],
+            expected_total: '15000',
+            payments: [{ method: 'cash', tendered: '20000' }],
+        },
+        { 'Idempotency-Key': crypto.randomUUID() },
+    );
+
+    await cashier.reload();
+    await figure(cashier, 'Penjualan tunai', /Rp\s?15\.000/);
+    await figure(cashier, 'Seharusnya di laci', /Rp\s?115\.000/);
+    await expectNoSidewaysScroll(cashier);
+});
+
+test('a manager closes a drawer left open', async () => {
     await manager.goto('/cash/sessions');
     await expect(row(manager, 'Kurang')).toBeVisible();
     await row(manager, 'Terbuka').getByRole('link').click();
     await sees(manager, 'Sesi ini milik Kiki Kasir');
-    await field(manager, 'Uang di laci').fill('100000');
+    await field(manager, 'Uang di laci').fill('115000');
     await field(manager, 'Catatan').fill('Kasir pulang lebih awal');
     await button(manager, 'Tutup kas').click();
     await button(manager, 'Tutup sesi').click();

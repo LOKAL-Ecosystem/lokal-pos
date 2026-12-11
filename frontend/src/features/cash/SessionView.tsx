@@ -41,6 +41,7 @@ export function SessionView({ branchId, session }: Props) {
 function Summary({ session }: { session: SessionDetail }) {
     const figures = [
         ['Modal awal', session.opening_float],
+        ['Penjualan tunai', session.cash_sales],
         ['Kas masuk', session.pay_in],
         ['Kas keluar', session.pay_out],
         ['Seharusnya di laci', session.expected_cash],
@@ -54,7 +55,7 @@ function Summary({ session }: { session: SessionDetail }) {
                 {session.closed_at &&
                     ` · ditutup ${dateTime(session.closed_at)} oleh ${session.closed_by}`}
             </p>
-            <dl className="border-base-300 rounded-box grid grid-cols-2 gap-4 border p-4 sm:grid-cols-4">
+            <dl className="border-base-300 rounded-box grid grid-cols-2 gap-4 border p-4 sm:grid-cols-3">
                 {figures.map(([label, value]) => (
                     <div key={label}>
                         <dt className="text-sm">{label}</dt>

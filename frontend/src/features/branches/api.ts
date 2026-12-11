@@ -26,6 +26,7 @@ export type Branch = {
     tax_on_service: boolean;
     service_charge_rate: string;
     cash_rounding: number;
+    cashier_discount_limit: string;
     allow_negative_stock: boolean;
     allow_open_bill: boolean;
     receipt_settings: {

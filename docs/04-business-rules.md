@@ -5,7 +5,7 @@
 1. Line gross = (variant price at this branch + modifier prices) × quantity.
 2. Subtract the line discount.
 3. Subtract the order discount, spread across lines in proportion to their value.
-4. Service charge = rate × discounted subtotal.
+4. Service charge = rate × discounted subtotal, on dine-in orders only.
 5. Tax = rate × (discounted subtotal + service charge, if `tax_on_service`). With tax-inclusive prices the tax is extracted instead of added.
 6. Cash rounding applies to the cash portion only.
 7. Round half-up to whole rupiah at each stored amount.
@@ -23,7 +23,9 @@ Example (service 5%, tax 10% on service, rounding to Rp100, all cash):
 | Rounding | −38 |
 | **Total** | **45,700** |
 
-The POS shows a preview; the server recalculates and rejects checkout if the totals differ (for example after a price change).
+The POS shows a preview; the server recalculates and rejects checkout if the totals differ (for example after a price change). The compared total is the one before cash rounding.
+
+A discount is a percentage or an amount, on a line or on the order. Without the `sales.discount` permission, all discounts together may not exceed the branch's `cashier_discount_limit` percent of the gross.
 
 ## 4.2 Financial definitions
 
@@ -56,11 +58,11 @@ draft → confirmed → preparing → ready → completed
 
 ## 4.4 Payment and stock deduction
 
-A sale is final when confirmed payments equal the total. In one database transaction:
+A sale is final when confirmed payments equal the total. One request pays an order in full, with one or more methods; non-cash methods are confirmed by the cashier until a gateway exists. In one database transaction:
 
-1. Lock the order; stop if `stock_deducted_at` is set.
+1. Lock the cash session, then the order; stop if `stock_deducted_at` is set.
 2. Verify payments, branch access and an open cash session.
-3. Expand recipes (variant + modifiers) and total the quantity per ingredient.
+3. Total the quantity per ingredient from what was recorded when the order was placed (recipes of variant + modifiers).
 4. Lock the inventory rows in ingredient order (prevents deadlocks).
 5. Check availability.
 6. Write consumptions and ledger movements, update balances, snapshot costs.
@@ -68,7 +70,7 @@ A sale is final when confirmed payments equal the total. In one database transac
 
 Events (kitchen broadcast, loyalty, notifications) fire after commit.
 
-**Insufficient stock:** blocked by default, checked before money is taken. A branch may allow negative stock. A payment already confirmed by a gateway is never rejected; it posts and raises an alert.
+**Insufficient stock:** blocked by default, checked before money is taken. An open bill is checked when it is placed; paying it never fails on stock, because it has been served. A branch may allow negative stock. A payment already confirmed by a gateway is never rejected; it posts and raises an alert.
 
 ## 4.5 Cancel, void, refund
 
@@ -106,7 +108,7 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - A cashier records pay-ins and pay-outs on their own session, with a reason. A pay-out cannot exceed the expected cash.
 - Managers and above see every session of their branch and may close one left open, with a note.
 - Anything that changes a drawer locks its session row first; checkout and refunds must do the same.
-- Cash sales and refunds join the expected amount when checkout is built (step 3b).
+- Cash sales are part of the expected amount; cash refunds join it when refunds are built (step 3d).
 
 ## 4.8 Integrity
 

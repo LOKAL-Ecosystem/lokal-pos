@@ -29,6 +29,7 @@ class BranchResource extends JsonResource
             'tax_on_service' => $this->tax_on_service,
             'service_charge_rate' => $this->service_charge_rate,
             'cash_rounding' => $this->cash_rounding,
+            'cashier_discount_limit' => $this->cashier_discount_limit,
             'allow_negative_stock' => $this->allow_negative_stock,
             'allow_open_bill' => $this->allow_open_bill,
             'receipt_settings' => $this->receipt_settings,

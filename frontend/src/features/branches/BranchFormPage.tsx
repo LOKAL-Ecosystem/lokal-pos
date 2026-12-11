@@ -226,6 +226,13 @@ function BranchForm({
                 </Section>
 
                 <Section title="Aturan operasional">
+                    <Field
+                        label="Batas diskon kasir (%)"
+                        inputMode="decimal"
+                        hint="Dari total sebelum diskon. Manajer ke atas tidak dibatasi."
+                        error={errors.cashier_discount_limit?.message}
+                        {...register('cashier_discount_limit')}
+                    />
                     <ToggleField
                         label="Izinkan bayar belakangan (open bill)"
                         hint="Pesanan dine-in bisa dikirim ke dapur sebelum dibayar."

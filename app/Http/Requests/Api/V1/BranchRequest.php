@@ -47,6 +47,7 @@ class BranchRequest extends FormRequest
             'tax_on_service' => ['sometimes', 'boolean'],
             'service_charge_rate' => ['sometimes', 'numeric', 'between:0,100', 'decimal:0,2'],
             'cash_rounding' => ['sometimes', 'integer', Rule::in([0, 50, 100, 500, 1000])],
+            'cashier_discount_limit' => ['sometimes', 'numeric', 'between:0,100', 'decimal:0,2'],
             'allow_negative_stock' => ['sometimes', 'boolean'],
             'allow_open_bill' => ['sometimes', 'boolean'],
             'operating_hours' => ['nullable', 'array:'.implode(',', self::DAYS)],

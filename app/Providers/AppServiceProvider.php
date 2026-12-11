@@ -14,6 +14,7 @@ use App\Domain\Inventory\Models\Ingredient;
 use App\Domain\Inventory\Models\StockAdjustment;
 use App\Domain\Inventory\Models\StockEntry;
 use App\Domain\Inventory\Models\StockOpname;
+use App\Domain\Sales\Models\Order;
 use App\Support\Audit\Audit;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -70,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
             'stock_entry' => StockEntry::class,
             'stock_adjustment' => StockAdjustment::class,
             'stock_opname' => StockOpname::class,
+            'order' => Order::class,
         ]);
 
         $scoped = [
