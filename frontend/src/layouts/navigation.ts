@@ -7,6 +7,7 @@ import {
     ShieldCheck,
     Store,
     Users,
+    Wallet,
 } from 'lucide-react';
 
 export type NavItem = {
@@ -20,6 +21,12 @@ export type NavItem = {
 // Only modules that exist appear here.
 export const navigation: NavItem[] = [
     { to: '/', label: 'Dasbor', icon: LayoutDashboard, permissions: [] },
+    {
+        to: '/cash',
+        label: 'Kas',
+        icon: Wallet,
+        permissions: ['cash.operate'],
+    },
     {
         to: '/products',
         label: 'Produk',

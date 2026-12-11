@@ -18,7 +18,7 @@ Done when: an owner sees all branches, a manager gets 404 on another branch's da
 Done when: every balance equals the sum of its ledger movements.
 
 ## Phase 3: Core POS
-- **3a** Cash registers and sessions with reconciliation.
+- **3a** (done) Cash registers and sessions with pay-in, pay-out and reconciliation.
 - **3b** Pricing engine and checkout with automatic deduction.
 - **3c** POS screen, split payment, tables, receipts.
 - **3d** History, cancel, void, refund, basic daily sales dashboard.

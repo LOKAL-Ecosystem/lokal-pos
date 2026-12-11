@@ -2,7 +2,7 @@
 
 /*
  * Wipes and reseeds the database behind the browser tests (frontend/e2e).
- * "staffed" adds two branches and a manager of the first one.
+ * "staffed" adds two branches, and a manager and a cashier of the first one.
  */
 
 use App\Domain\Identity\Models\Branch;
@@ -35,10 +35,12 @@ if (($argv[1] ?? '') === 'staffed') {
     $menteng = Branch::factory()->for($organization)->create(['code' => 'JKT01', 'name' => 'Cabang Menteng']);
     Branch::factory()->for($organization)->create(['code' => 'BDG01', 'name' => 'Cabang Dago']);
 
-    $user = User::factory()->for($organization)->create(['name' => 'Mira Manajer', 'email' => 'mira@lokalpos.test']);
-    $user->assignRole('manager');
-    $employee = Employee::factory()->make(['organization_id' => $organization->id, 'name' => $user->name]);
-    $employee->user_id = $user->id;
-    $employee->save();
-    $employee->branches()->sync([$menteng->id]);
+    foreach ([['Mira Manajer', 'mira', 'manager'], ['Kiki Kasir', 'kiki', 'cashier']] as [$name, $login, $role]) {
+        $user = User::factory()->for($organization)->create(['name' => $name, 'email' => "{$login}@lokalpos.test"]);
+        $user->assignRole($role);
+        $employee = Employee::factory()->make(['organization_id' => $organization->id, 'name' => $name]);
+        $employee->user_id = $user->id;
+        $employee->save();
+        $employee->branches()->sync([$menteng->id]);
+    }
 }

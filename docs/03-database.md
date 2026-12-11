@@ -132,6 +132,10 @@ erDiagram
 
 **recipes / recipe_items**: a recipe belongs to one variant or one modifier. An item has `ingredient_id` and `quantity`, or on a modifier `replaces_ingredient_id` with no quantity.
 
+**cash_register_sessions**: `branch_id`, `cash_register_id`, `user_id`, `opening_float`, `opened_at`, `closed_at`, `closed_by`, `expected_cash`, `counted_cash`, `difference`, `closing_note`. `open_register_id` and `open_user_id` are unique and set only while open, so the database allows one open session per register and per person.
+
+**cash_movements** (append-only): `type` (pay_in, pay_out), `amount`, `reason`, `user_id`, `idempotency_key` unique per session.
+
 **branch_inventories**: `branch_id`, `ingredient_id`, `quantity`, `average_cost`, `minimum_quantity`. Unique (`branch_id`, `ingredient_id`).
 
 **stock_movements** (append-only): `branch_id`, `ingredient_id`, `type`, `quantity` (signed), `unit_cost`, `balance_after`, `reference_type`, `reference_id`, `user_id`, `reason`, `occurred_at`.

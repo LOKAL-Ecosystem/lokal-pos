@@ -102,6 +102,11 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - A cashier needs an open session to take payment; one open session per register and per user.
 - Expected cash = opening float + cash sales − cash refunds + pay-ins − pay-outs.
 - Closing records counted cash and the difference; a closed session is immutable.
+- The cashier sees the expected amount while counting. A difference needs a note.
+- A cashier records pay-ins and pay-outs on their own session, with a reason. A pay-out cannot exceed the expected cash.
+- Managers and above see every session of their branch and may close one left open, with a note.
+- Anything that changes a drawer locks its session row first; checkout and refunds must do the same.
+- Cash sales and refunds join the expected amount when checkout is built (step 3b).
 
 ## 4.8 Integrity
 

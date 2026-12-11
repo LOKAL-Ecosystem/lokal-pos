@@ -38,6 +38,11 @@ return [
 
     'attributes' => [
         'address' => 'alamat',
+        'amount' => 'jumlah',
+        'cash_register_id' => 'mesin kasir',
+        'closing_note' => 'catatan',
+        'counted_cash' => 'uang di laci',
+        'opening_float' => 'modal awal',
         'branch_ids' => 'cabang',
         'branch_ids.*' => 'cabang',
         'cash_rounding' => 'pembulatan tunai',

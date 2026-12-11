@@ -64,9 +64,9 @@ export function BranchGate({
 }
 
 const tones = {
-    pending: ['badge-warning', 'Menunggu'],
+    pending: ['badge-warning text-base-content', 'Menunggu'],
     counting: ['badge-info', 'Dihitung'],
-    submitted: ['badge-warning', 'Menunggu'],
+    submitted: ['badge-warning text-base-content', 'Menunggu'],
     approved: ['badge-success', 'Disetujui'],
     rejected: ['badge-error', 'Ditolak'],
     cancelled: ['badge-neutral', 'Dibatalkan'],

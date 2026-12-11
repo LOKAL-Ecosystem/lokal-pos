@@ -50,7 +50,10 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 
 | Endpoint | Purpose |
 |---|---|
-| `/branches/{b}/cash-registers`, `/cash-sessions` + `/open`, `/{id}/close`, `/{id}/movements`, `/{id}/summary` | Cash |
+| `GET, POST /branches/{b}/cash-registers`, `PUT /{id}` | Registers |
+| `GET /branches/{b}/cash-sessions`, `/current`, `/{id}` | History, own open session, detail with totals and movements |
+| `POST /branches/{b}/cash-sessions/open`, `/{id}/close` | Open and reconcile |
+| `POST /branches/{b}/cash-sessions/{id}/movements` † | Pay in or out |
 | `CRUD /branches/{b}/tables` | Tables |
 | `POST /branches/{b}/orders/quote` | Calculate totals without saving |
 | `POST /branches/{b}/orders` † | Create order, optionally with payments (one-step checkout) |

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\ActivityLogController;
 use App\Http\Controllers\Api\V1\BranchCatalogController;
 use App\Http\Controllers\Api\V1\BranchController;
+use App\Http\Controllers\Api\V1\CashRegisterController;
+use App\Http\Controllers\Api\V1\CashSessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\IngredientController;
@@ -56,6 +58,18 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         foreach (['submit', 'approve', 'cancel'] as $step) {
             Route::post("stock-opnames/{stockOpname}/{$step}", [StockOpnameController::class, $step])->name("stock-opnames.{$step}");
         }
+    });
+
+    Route::prefix('branches/{branch}')->name('branches.')->group(function () {
+        Route::apiResource('cash-registers', CashRegisterController::class)
+            ->only('index', 'store', 'update')->parameters(['cash-registers' => 'cashRegister']);
+
+        Route::get('cash-sessions', [CashSessionController::class, 'index'])->name('cash-sessions.index');
+        Route::get('cash-sessions/current', [CashSessionController::class, 'current'])->name('cash-sessions.current');
+        Route::post('cash-sessions/open', [CashSessionController::class, 'open'])->name('cash-sessions.open');
+        Route::get('cash-sessions/{cashSession}', [CashSessionController::class, 'show'])->name('cash-sessions.show');
+        Route::post('cash-sessions/{cashSession}/movements', [CashSessionController::class, 'storeMovement'])->name('cash-sessions.movements.store');
+        Route::post('cash-sessions/{cashSession}/close', [CashSessionController::class, 'close'])->name('cash-sessions.close');
     });
 
     Route::get('products/{product}/recipes', [RecipeController::class, 'product'])->name('products.recipes');

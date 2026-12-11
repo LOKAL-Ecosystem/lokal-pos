@@ -66,6 +66,30 @@ export const router = createBrowserRouter([
                     { path: '/modifiers/new', element: GroupForm },
                     { path: '/modifiers/:id', element: GroupForm },
                     {
+                        path: '/cash',
+                        element: page(
+                            () => import('@/features/cash/CashPage'),
+                        ),
+                    },
+                    {
+                        path: '/cash/sessions',
+                        element: page(
+                            () => import('@/features/cash/SessionsPage'),
+                        ),
+                    },
+                    {
+                        path: '/cash/sessions/:id',
+                        element: page(
+                            () => import('@/features/cash/SessionPage'),
+                        ),
+                    },
+                    {
+                        path: '/cash/registers',
+                        element: page(
+                            () => import('@/features/cash/RegistersPage'),
+                        ),
+                    },
+                    {
                         path: '/menu',
                         element: page(
                             () => import('@/features/catalog/BranchMenuPage'),

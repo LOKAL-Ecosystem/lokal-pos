@@ -37,7 +37,8 @@
 | Discount above cashier limit | ✓ | B | B | – | – |
 | Void or refund | ✓ | B | B | request | – |
 | Kitchen queue | ✓ | B | B | B | B |
-| Open and close own cash session | ✓ | B | B | B | – |
+| Open and close own cash session, pay in/out | ✓ | B | B | B | – |
+| Registers, all cash sessions of a branch | ✓ | B | B | – | – |
 | Record expense | ✓ | B | B | – | – |
 | Approve expense | ✓ | B | B (up to limit) | – | – |
 | Reports | ✓ | B (by permission) | B | own session | – |
