@@ -7,9 +7,9 @@
 /public/storage
 /storage/*.key
 /storage/pail
-/resources/js/actions
-/resources/js/routes
-/resources/js/wayfinder
+/frontend/node_modules
+/frontend/dist
+/frontend/.env.local
 /vendor
 .DS_Store
 .env

@@ -1,0 +1,36 @@
+# Lokal POS
+
+Multi-branch café POS and management system. Laravel REST API at the root, React app in `frontend/`.
+The plan, design and roadmap are in [docs/](docs/README.md).
+
+## Requirements
+
+PHP 8.4+, Composer, Node 22.22+, MySQL 8.
+
+## Setup
+
+1. Create two databases: `pos` (development) and `pos_test` (tests, wiped on every run).
+2. Copy `.env.example` to `.env` and set the database credentials.
+3. Run:
+
+```bash
+composer setup
+php artisan db:seed   # local only: owner@lokalpos.test / password
+```
+
+## Development
+
+```bash
+composer dev
+```
+
+Open http://localhost:5173. The dev server forwards `/api` and `/sanctum` to Laravel.
+With Laravel Herd, copy `frontend/.env.example` to `frontend/.env.local`, set `VITE_API_PROXY=http://lokal-pos.test`, and run `npm --prefix frontend run dev`.
+
+Password reset emails are written to `storage/logs` by default.
+
+## Checks
+
+```bash
+composer ci:check   # frontend build, code style, static analysis, tests
+```

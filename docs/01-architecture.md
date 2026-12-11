@@ -1,6 +1,6 @@
 # 1. System Architecture
 
-## 1.1 Current state of the repository
+## 1.1 Starting point (before step 1a)
 
 | Item | Found | Spec asks for |
 |---|---|---|

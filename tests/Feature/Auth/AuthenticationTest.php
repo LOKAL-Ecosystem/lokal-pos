@@ -1,77 +1,54 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\RateLimiter;
-use Laravel\Fortify\Features;
 
-test('login screen can be rendered', function () {
-    $response = $this->get(route('login'));
-
-    $response->assertOk();
-});
-
-test('users can authenticate using the login screen', function () {
+test('a user can log in with valid credentials', function () {
     $user = User::factory()->create();
 
-    $response = $this->post(route('login.store'), [
-        'email' => $user->email,
-        'password' => 'password',
-    ]);
+    $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertOk();
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($user);
 });
 
-test('users with two factor enabled are redirected to two factor challenge', function () {
-    $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
-
-    Features::twoFactorAuthentication([
-        'confirm' => true,
-        'confirmPassword' => true,
-    ]);
-
-    $user = User::factory()->withTwoFactor()->create();
-
-    $response = $this->post(route('login'), [
-        'email' => $user->email,
-        'password' => 'password',
-    ]);
-
-    $response->assertRedirect(route('two-factor.login'));
-    $response->assertSessionHas('login.id', $user->id);
-    $this->assertGuest();
-});
-
-test('users can not authenticate with invalid password', function () {
+test('a wrong password is rejected', function () {
     $user = User::factory()->create();
 
-    $this->post(route('login.store'), [
-        'email' => $user->email,
-        'password' => 'wrong-password',
-    ]);
+    $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'wrong'])
+        ->assertUnprocessable()
+        ->assertJsonPath('code', 'validation_failed')
+        ->assertJsonValidationErrors('email');
 
     $this->assertGuest();
 });
 
-test('users can logout', function () {
+test('login attempts are rate limited', function () {
     $user = User::factory()->create();
+    $credentials = ['email' => $user->email, 'password' => 'wrong'];
 
-    $response = $this->actingAs($user)->post(route('logout'));
+    foreach (range(1, 5) as $attempt) {
+        $this->postJson('/api/v1/auth/login', $credentials)->assertUnprocessable();
+    }
 
-    $response->assertRedirect(route('home'));
-
-    $this->assertGuest();
+    $this->postJson('/api/v1/auth/login', $credentials)
+        ->assertTooManyRequests()
+        ->assertJsonPath('code', 'too_many_requests');
 });
 
-test('users are rate limited', function () {
-    $user = User::factory()->create();
+test('a user can log out', function () {
+    $this->actingAs(User::factory()->create())
+        ->postJson('/api/v1/auth/logout')
+        ->assertNoContent();
 
-    RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+    $this->assertGuest('web');
+});
 
-    $response = $this->post(route('login.store'), [
-        'email' => $user->email,
-        'password' => 'wrong-password',
-    ]);
+test('public registration is not available', function () {
+    $this->postJson('/api/v1/auth/register', [])->assertNotFound();
+});
 
-    $response->assertTooManyRequests();
+test('guests get 401 even without a json accept header', function () {
+    $this->get('/api/v1/me')
+        ->assertUnauthorized()
+        ->assertJsonPath('code', 'unauthenticated');
 });
