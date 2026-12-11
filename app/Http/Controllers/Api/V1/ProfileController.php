@@ -4,23 +4,28 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\UpdateProfileRequest;
-use App\Http\Resources\UserResource;
-use App\Models\User;
+use App\Http\Resources\MeResource;
+use App\Support\Audit\Audit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
-    public function show(Request $request): UserResource
+    public function show(Request $request): MeResource
     {
-        return new UserResource($request->user());
+        return new MeResource($this->actor($request));
     }
 
-    public function update(UpdateProfileRequest $request): UserResource
+    public function update(UpdateProfileRequest $request): MeResource
     {
-        /** @var User $user */
-        $user = $request->user();
-        $user->update($request->validated());
+        $user = $this->actor($request);
 
-        return new UserResource($user);
+        DB::transaction(function () use ($user, $request): void {
+            $user->fill($request->validated());
+            Audit::save($user, 'profile', $user->employee?->soleBranchId());
+            $user->employee?->update(['name' => $user->name]);
+        });
+
+        return new MeResource($user);
     }
 }

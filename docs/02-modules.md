@@ -44,3 +44,10 @@
 | Consolidated financials | ✓ | – | – | – | – |
 
 Nobody may approve their own expense, adjustment or refund request, except the owner.
+
+## 2.2 Account rules (built in step 1b)
+
+- Except for the owner, a user manages only accounts whose role is below their own (admin > manager > cashier, barista) and whose branches are all within their access.
+- Nobody changes their own role or status.
+- `branches.create`, `roles.manage` and `settings.manage` stay with the owner and cannot be granted.
+- Permissions are added to the code as each module is built; the matrix above is the target.

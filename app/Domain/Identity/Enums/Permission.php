@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Domain\Identity\Enums;
+
+/**
+ * Only permissions that the code enforces are listed; each module adds its own.
+ * Run `php artisan access:sync` after adding a case.
+ */
+enum Permission: string
+{
+    case BranchesCreate = 'branches.create';
+    case BranchesUpdate = 'branches.update';
+    case EmployeesView = 'employees.view';
+    case EmployeesManage = 'employees.manage';
+    case UsersManage = 'users.manage';
+    case ActivityLogsView = 'activity_logs.view';
+    case RolesManage = 'roles.manage';
+    case SettingsManage = 'settings.manage';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::BranchesCreate => 'Menambah dan menonaktifkan cabang',
+            self::BranchesUpdate => 'Mengubah konfigurasi cabang',
+            self::EmployeesView => 'Melihat karyawan',
+            self::EmployeesManage => 'Mengelola karyawan',
+            self::UsersManage => 'Mengelola akun pengguna',
+            self::ActivityLogsView => 'Melihat log aktivitas',
+            self::RolesManage => 'Mengatur peran dan izin',
+            self::SettingsManage => 'Mengubah pengaturan bisnis',
+        };
+    }
+
+    /** Never grantable to other roles, otherwise they could escalate. */
+    public function isOwnerOnly(): bool
+    {
+        return in_array($this, [self::BranchesCreate, self::RolesManage, self::SettingsManage], true);
+    }
+
+    /**
+     * @return list<RoleName>
+     */
+    public function defaultRoles(): array
+    {
+        return match ($this) {
+            self::BranchesCreate, self::RolesManage, self::SettingsManage => [RoleName::Owner],
+            self::BranchesUpdate, self::ActivityLogsView => [RoleName::Owner, RoleName::Admin],
+            self::EmployeesView, self::EmployeesManage, self::UsersManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
+        };
+    }
+}

@@ -18,6 +18,7 @@
 | `product_addons` | `modifier_groups`, `modifiers`, `product_modifier_group` | Supports "choose one" and "choose many", reusable across products |
 | Recipe history | `order_item_consumptions` stores what each sale actually used | Recipes can be edited freely without touching history |
 | Role tables | Provided by `spatie/laravel-permission` | Standard and tested |
+| `settings` | Business settings are columns on `organizations` for now | No key-value settings needed yet |
 | (missing) | `cash_movements`, `idempotency_keys`, `webhook_events`, `document_sequences` | Reconciliation, duplicate protection, numbering |
 
 ## 3.3 ERD: organization and access

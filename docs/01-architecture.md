@@ -94,7 +94,7 @@ Two rules keep the system consistent:
 
 | Concern | Approach |
 |---|---|
-| Branch isolation | Middleware on `/branches/{branch}` routes, scoped route bindings, policies, and a query scope; tested per endpoint |
+| Branch isolation | One `visibleTo` query scope per model, used by lists and by route bindings (anything outside it is a 404), plus policies; tested per endpoint |
 | Permissions | `spatie/laravel-permission`; one role per user, branch access from `employee_branches` |
 | Money | `DECIMAL` in MySQL, `brick/math` in PHP, strings in JSON; never floats |
 | Time | Stored in UTC; displayed in the organization timezone (branch may override); each sale also stores its local `business_date` |

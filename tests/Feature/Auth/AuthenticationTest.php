@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Domain\Identity\Models\User;
 
 test('a user can log in with valid credentials', function () {
     $user = User::factory()->create();
