@@ -34,9 +34,14 @@ class BranchController extends Controller
         return new BranchResource($save($branch, $request->validated()));
     }
 
-    public function show(Branch $branch): BranchResource
+    public function show(Request $request, Branch $branch): BranchResource
     {
-        return new BranchResource($branch);
+        $actor = $this->actor($request);
+
+        return (new BranchResource($branch))->additional(['can' => [
+            'update' => $actor->can('update', $branch),
+            'change_status' => $actor->can('update', $branch) && $actor->can('create', Branch::class),
+        ]]);
     }
 
     public function update(BranchRequest $request, Branch $branch, SaveBranch $save): BranchResource

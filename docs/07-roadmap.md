@@ -5,7 +5,8 @@ Each step ends with passing tests and a short demo. Tests and authorization are 
 ## Phase 1: Foundation
 - **1a** `git init`, commit the starter kit, convert to API + `frontend/`, Sanctum auth, test database.
 - **1b** Organization, branches, roles, permissions, branch isolation, audit log.
-- **1c** Theme, base components, dashboard layout, branch selector, user and employee screens.
+- **1c** Theme, base components, dashboard layout, branch selector, branch, employee, account and profile screens.
+- Still without a screen (API ready): role permissions, business settings, activity log.
 
 Done when: an owner sees all branches, a manager gets 404 on another branch's data, and tests prove it.
 

@@ -1,0 +1,38 @@
+import {
+    LayoutDashboard,
+    type LucideIcon,
+    ShieldCheck,
+    Store,
+    Users,
+} from 'lucide-react';
+
+export type NavItem = {
+    to: string;
+    label: string;
+    icon: LucideIcon;
+    /** Shown when the user holds any of these; empty means everyone. */
+    permissions: string[];
+};
+
+// Only modules that exist appear here.
+export const navigation: NavItem[] = [
+    { to: '/', label: 'Dasbor', icon: LayoutDashboard, permissions: [] },
+    {
+        to: '/branches',
+        label: 'Cabang',
+        icon: Store,
+        permissions: ['branches.create', 'branches.update', 'employees.view'],
+    },
+    {
+        to: '/employees',
+        label: 'Karyawan',
+        icon: Users,
+        permissions: ['employees.view'],
+    },
+    {
+        to: '/users',
+        label: 'Pengguna',
+        icon: ShieldCheck,
+        permissions: ['users.manage'],
+    },
+];

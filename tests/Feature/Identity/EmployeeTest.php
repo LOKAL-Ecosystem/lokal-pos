@@ -67,3 +67,15 @@ test('removing an employee closes their account', function () {
     expect($cashier->refresh()->is_active)->toBeFalse();
     $this->assertSoftDeleted('employees', ['id' => $employeeId]);
 });
+
+test('the detail says what the viewer may do', function () {
+    ['organization' => $org, 'a' => $a] = business();
+    $manager = staff(RoleName::Manager, $org, $a);
+    $cashier = staff(RoleName::Cashier, $org, $a);
+    $admin = staff(RoleName::Admin, $org, $a);
+
+    $this->actingAs($manager)->getJson("/api/v1/employees/{$cashier->employee->id}")
+        ->assertJsonPath('can', ['update' => true, 'delete' => true, 'manage_account' => true]);
+    $this->actingAs($manager)->getJson("/api/v1/employees/{$admin->employee->id}")
+        ->assertJsonPath('can', ['update' => false, 'delete' => false, 'manage_account' => false]);
+});

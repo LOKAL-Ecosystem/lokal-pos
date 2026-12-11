@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Identity\Actions\RemoveEmployee;
 use App\Domain\Identity\Actions\SaveEmployee;
 use App\Domain\Identity\Models\Employee;
+use App\Domain\Identity\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\EmployeeBranchesRequest;
 use App\Http\Requests\Api\V1\EmployeeRequest;
@@ -45,11 +46,20 @@ class EmployeeController extends Controller
         ));
     }
 
-    public function show(Employee $employee): EmployeeResource
+    public function show(Request $request, Employee $employee): EmployeeResource
     {
         Gate::authorize('view', $employee);
+        $actor = $this->actor($request);
+        $employee->load('branches', 'user.roles');
 
-        return new EmployeeResource($employee->load('branches', 'user.roles'));
+        // What the screen may offer; every action is still authorized itself.
+        return (new EmployeeResource($employee))->additional(['can' => [
+            'update' => $actor->can('update', $employee),
+            'delete' => $actor->can('delete', $employee),
+            'manage_account' => $employee->user === null
+                ? $actor->can('create', User::class) && $actor->coversBranchesOf($employee)
+                : $actor->can('update', $employee->user),
+        ]]);
     }
 
     public function update(EmployeeRequest $request, Employee $employee, SaveEmployee $save): EmployeeResource

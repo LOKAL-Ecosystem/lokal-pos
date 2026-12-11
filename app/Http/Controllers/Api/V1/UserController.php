@@ -22,12 +22,14 @@ class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
         $search = $request->string('search')->trim()->value();
+        $branchId = $request->integer('branch_id');
 
         return UserResource::collection(
             User::query()
                 ->visibleTo($this->actor($request))
                 ->with('roles', 'employee')
                 ->when($search !== '', fn ($query) => $query->whereAny(['name', 'email'], 'like', "%{$search}%"))
+                ->when($branchId > 0, fn ($query) => $query->whereRelation('employee.branches', 'branches.id', $branchId))
                 ->orderBy('name')
                 ->paginate($this->perPage($request)),
         );

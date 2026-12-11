@@ -88,3 +88,13 @@ test('me describes the role, permissions and branches', function () {
         ->assertJsonCount(1, 'data.branches')
         ->assertJsonPath('data.organization.timezone', 'Asia/Jakarta');
 });
+
+test('the account list can be narrowed to a branch', function () {
+    ['organization' => $org, 'a' => $a, 'b' => $b, 'owner' => $owner] = business();
+    $inA = staff(RoleName::Cashier, $org, $a);
+    staff(RoleName::Cashier, $org, $b);
+
+    $this->actingAs($owner)->getJson("/api/v1/users?branch_id={$a->id}")
+        ->assertOk()
+        ->assertJsonPath('data.*.id', [$inA->id]);
+});

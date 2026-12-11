@@ -6,11 +6,21 @@ import type {
     ResetPasswordValues,
 } from './schemas';
 
-export type User = { id: number; name: string; email: string };
+export type RoleName = 'owner' | 'admin' | 'manager' | 'cashier' | 'barista';
 
-async function fetchMe(): Promise<User | null> {
+export type Me = {
+    id: number;
+    name: string;
+    email: string;
+    role: RoleName | null;
+    permissions: string[];
+    organization: { name: string; timezone: string; currency: string };
+    branches: { id: number; code: string; name: string; is_active: boolean }[];
+};
+
+async function fetchMe(): Promise<Me | null> {
     try {
-        return (await api<{ data: User }>('GET', '/me')).data;
+        return (await api<{ data: Me }>('GET', '/me')).data;
     } catch (error) {
         if (error instanceof ApiError && error.status === 401) {
             return null;

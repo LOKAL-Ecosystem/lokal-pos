@@ -9,6 +9,16 @@ export default defineConfig(({ mode }) => {
 
     return {
         plugins: [react(), tailwindcss()],
+        build: {
+            rolldownOptions: {
+                output: {
+                    // Libraries change rarely, so browsers can keep them.
+                    codeSplitting: {
+                        groups: [{ name: 'vendor', test: /node_modules/ }],
+                    },
+                },
+            },
+        },
         resolve: {
             alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
         },
