@@ -11,9 +11,10 @@ export type Column<T> = {
 type Props<T> = {
     columns: Column<T>[];
     rows: T[] | undefined;
-    rowKey: (row: T) => number;
-    error: Error | null;
-    onRetry: () => void;
+    rowKey: (row: T) => number | string;
+    /** Left out when the rows come with a page that handles its own errors. */
+    error?: Error | null;
+    onRetry?: () => void;
     empty: ReactNode;
 };
 
@@ -22,7 +23,7 @@ export function DataTable<T>(props: Props<T>) {
 
     return (
         <div className="border-base-300 rounded-box bg-base-100 overflow-x-auto border">
-            {error && !rows ? (
+            {error && !rows && props.onRetry ? (
                 <ErrorState error={error} onRetry={props.onRetry} />
             ) : rows?.length === 0 ? (
                 props.empty

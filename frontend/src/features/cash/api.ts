@@ -34,6 +34,7 @@ export type Session = {
 export type SessionDetail = Session & {
     expected_cash: string;
     cash_sales: string;
+    cash_refunds: string;
     pay_in: string;
     pay_out: string;
     movements: {

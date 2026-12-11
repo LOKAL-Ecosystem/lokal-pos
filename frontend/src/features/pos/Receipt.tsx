@@ -49,7 +49,7 @@ const rule = <hr className="my-1 border-t border-dashed border-black" />;
 
 function Paper({ data }: { data: ReceiptData }) {
     const { order, branch } = data;
-    const paid = order.payment_status === 'paid';
+    const status = order.payment_status;
     const discount = Number(order.item_discount) + Number(order.order_discount);
 
     return (
@@ -67,7 +67,15 @@ function Paper({ data }: { data: ReceiptData }) {
                 {data.header && (
                     <p className="whitespace-pre-line">{data.header}</p>
                 )}
-                {!paid && <p className="font-bold">TAGIHAN - BELUM DIBAYAR</p>}
+                {status === 'unpaid' && (
+                    <p className="font-bold">TAGIHAN - BELUM DIBAYAR</p>
+                )}
+                {status === 'voided' && (
+                    <p className="font-bold">VOID - TRANSAKSI DIBATALKAN</p>
+                )}
+                {(status === 'refunded' || status === 'partially_refunded') && (
+                    <p className="font-bold">ADA PENGEMBALIAN DANA</p>
+                )}
                 {data.copy && <p className="font-bold">CETAK ULANG</p>}
             </div>
             {rule}

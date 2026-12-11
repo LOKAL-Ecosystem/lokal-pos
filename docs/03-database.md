@@ -70,7 +70,6 @@ erDiagram
   orders ||--o{ payments : "paid by"
   orders ||--o{ refunds : reversed_by
   refunds ||--|{ refund_items : covers
-  refunds ||--|{ refund_payments : returns
   order_items ||--o{ refund_items : refunded
 ```
 

@@ -7,6 +7,7 @@ use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
 use App\Domain\Sales\Enums\PaymentMethod;
 use App\Domain\Sales\Models\Payment;
+use App\Domain\Sales\Models\Refund;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -68,9 +69,9 @@ class CashSession extends Model
     }
 
     /**
-     * What should be in the drawer. Cash refunds join this sum when refunds are built.
+     * What should be in the drawer. Voided payments no longer count at all.
      *
-     * @return array{cash_sales: BigDecimal, pay_in: BigDecimal, pay_out: BigDecimal, expected: BigDecimal}
+     * @return array{cash_sales: BigDecimal, cash_refunds: BigDecimal, pay_in: BigDecimal, pay_out: BigDecimal, expected: BigDecimal}
      */
     public function totals(): array
     {
@@ -83,14 +84,19 @@ class CashSession extends Model
             ->where('method', PaymentMethod::Cash)
             ->where('status', Payment::CONFIRMED)
             ->sum('amount'))->toScale(2);
+        $refunds = BigDecimal::of((string) Refund::query()
+            ->where('cash_register_session_id', $this->id)
+            ->where('status', Refund::APPROVED)
+            ->sum('amount'))->toScale(2);
         $in = $sum(CashMovement::PAY_IN);
         $out = $sum(CashMovement::PAY_OUT);
 
         return [
             'cash_sales' => $sales,
+            'cash_refunds' => $refunds,
             'pay_in' => $in,
             'pay_out' => $out,
-            'expected' => BigDecimal::of($this->opening_float)->plus($sales)->plus($in)->minus($out),
+            'expected' => BigDecimal::of($this->opening_float)->plus($sales)->minus($refunds)->plus($in)->minus($out),
         ];
     }
 

@@ -29,6 +29,6 @@ class DiningTable extends Model
     /** @return HasMany<Order, $this> */
     public function openBills(): HasMany
     {
-        return $this->hasMany(Order::class)->whereNull('paid_at');
+        return $this->hasMany(Order::class)->whereNull('paid_at')->whereNull('cancelled_at');
     }
 }

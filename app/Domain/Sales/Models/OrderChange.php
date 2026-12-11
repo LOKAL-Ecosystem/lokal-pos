@@ -22,6 +22,8 @@ class OrderChange extends Model
 
     public const REMOVE = 'remove';
 
+    public const CANCEL = 'cancel';
+
     public $timestamps = false;
 
     protected $guarded = [];

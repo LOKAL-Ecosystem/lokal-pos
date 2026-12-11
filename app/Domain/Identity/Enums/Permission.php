@@ -24,6 +24,8 @@ enum Permission: string
     case SalesOperate = 'sales.operate';
     case SalesDiscount = 'sales.discount';
     case SalesManage = 'sales.manage';
+    case SalesReverse = 'sales.reverse';
+    case ReportsView = 'reports.view';
     case RolesManage = 'roles.manage';
     case SettingsManage = 'settings.manage';
 
@@ -46,6 +48,8 @@ enum Permission: string
             self::SalesOperate => 'Berjualan dan menerima pembayaran',
             self::SalesDiscount => 'Memberi diskon di atas batas kasir',
             self::SalesManage => 'Mengelola meja dan mengurangi pesanan terbuka',
+            self::SalesReverse => 'Menyetujui void dan refund',
+            self::ReportsView => 'Melihat laporan penjualan',
             self::RolesManage => 'Mengatur peran dan izin',
             self::SettingsManage => 'Mengubah pengaturan bisnis',
         };
@@ -66,7 +70,8 @@ enum Permission: string
             self::BranchesCreate, self::RolesManage, self::SettingsManage => [RoleName::Owner],
             self::BranchesUpdate, self::ActivityLogsView, self::CatalogManage => [RoleName::Owner, RoleName::Admin],
             self::EmployeesView, self::EmployeesManage, self::UsersManage, self::CatalogBranchPricing,
-            self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage, self::SalesDiscount, self::SalesManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
+            self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage, self::SalesDiscount, self::SalesManage,
+            self::SalesReverse, self::ReportsView => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
             self::CashOperate, self::SalesOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
         };
     }

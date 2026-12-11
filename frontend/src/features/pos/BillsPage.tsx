@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
 import { dateTime } from '@/lib/date';
 import { rupiah } from '@/lib/money';
-import { useOrders } from './api';
+import { useOpenBills } from './api';
 import { PosGate } from './PosGate';
 
 export default function BillsPage() {
@@ -10,7 +10,7 @@ export default function BillsPage() {
 }
 
 function Bills({ branchId }: { branchId: number }) {
-    const query = useOrders(branchId, 'unpaid');
+    const query = useOpenBills(branchId);
 
     return (
         <div className="flex-1 overflow-y-auto p-4 md:p-8">

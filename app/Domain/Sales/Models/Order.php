@@ -7,6 +7,8 @@ use App\Domain\Identity\Models\User;
 use App\Domain\Sales\Enums\OrderStatus;
 use App\Domain\Sales\Enums\OrderType;
 use App\Domain\Sales\Enums\PaymentStatus;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +52,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $payment_hash
  * @property CarbonImmutable|null $confirmed_at
  * @property CarbonImmutable|null $completed_at
+ * @property CarbonImmutable|null $cancelled_at
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $stock_deducted_at
  * @property CarbonImmutable $created_at
@@ -58,6 +61,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read DiningTable|null $table
  * @property-read Collection<int, OrderItem> $items
  * @property-read Collection<int, Payment> $payments
+ * @property-read Collection<int, Refund> $refunds
  */
 class Order extends Model
 {
@@ -86,9 +90,28 @@ class Order extends Model
             'service_charge_rate' => 'decimal:2',
             'confirmed_at' => 'datetime',
             'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'paid_at' => 'datetime',
             'stock_deducted_at' => 'datetime',
         ];
+    }
+
+    /** Item value after discounts, without tax or service charge. */
+    public function netSales(): string
+    {
+        $items = BigDecimal::of($this->gross_amount)->minus($this->item_discount)->minus($this->order_discount);
+        $base = $this->tax_on_service ? $items->plus($this->service_charge) : $items;
+        $inside = $this->tax_inclusive && ! $base->isZero()
+            ? BigDecimal::of($this->tax_amount)->multipliedBy($items)->dividedBy($base, 0, RoundingMode::HalfUp)
+            : BigDecimal::of(0);
+
+        return (string) $items->minus($inside)->toScale(2);
+    }
+
+    /** @return HasMany<Refund, $this> */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class)->orderBy('id');
     }
 
     /** @return BelongsTo<Branch, $this> */

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CashRegisterController;
 use App\Http\Controllers\Api\V1\CashSessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiningTableController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\IngredientController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RecipeController;
+use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\StockAdjustmentController;
@@ -83,6 +85,11 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('orders/{order}/items', [OrderController::class, 'addItems'])->name('orders.items.store');
         Route::post('orders/{order}/items/{item}/remove', [OrderController::class, 'removeItem'])->whereNumber('item')->name('orders.items.remove');
         Route::post('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+        Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('orders/{order}/refunds', [RefundController::class, 'store'])->name('orders.refunds.store');
+        Route::get('refunds', [RefundController::class, 'index'])->name('refunds.index');
+        Route::post('refunds/{refund}/approve', [RefundController::class, 'approve'])->name('refunds.approve');
+        Route::post('refunds/{refund}/reject', [RefundController::class, 'reject'])->name('refunds.reject');
     });
 
     Route::get('products/{product}/recipes', [RecipeController::class, 'product'])->name('products.recipes');
@@ -108,6 +115,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
 
     Route::get('settings', [SettingsController::class, 'show'])->name('settings.show');
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
 
     Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });

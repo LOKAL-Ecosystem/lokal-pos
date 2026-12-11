@@ -37,6 +37,7 @@ class SettleOrder
     public function __invoke(Order $order, Branch $branch, CashSession $session, User $user, array $payments, bool $served): void
     {
         abort_if($order->stock_deducted_at !== null, 409, 'Pesanan sudah dibayar.');
+        abort_if($order->cancelled_at !== null, 409, 'Pesanan sudah dibatalkan.');
 
         [$rows, $rounding] = $this->payments(BigDecimal::of($order->total), $branch->cash_rounding, $payments);
 

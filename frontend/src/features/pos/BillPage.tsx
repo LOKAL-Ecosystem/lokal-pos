@@ -25,6 +25,8 @@ import { orderTypes } from './cart';
 import { PaidDialog } from './PaidDialog';
 import { PaymentForm } from './PaymentForm';
 import { PosGate } from './PosGate';
+import { CancelForm, Reversals, ReverseButtons } from './Reversals';
+import { orderState } from './status';
 import { usePrintReceipt } from './Receipt';
 import { Totals } from './Totals';
 
@@ -50,6 +52,7 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
     const [paid, setPaid] = useState<Order | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
     const [removing, setRemoving] = useState<Item | null>(null);
+    const [cancelling, setCancelling] = useState(false);
     // Kept for retries: the server records one payment per bill.
     const [key] = useState(idempotencyKey);
 
@@ -69,7 +72,8 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
         );
     }
 
-    const open = order.payment_status === 'unpaid';
+    const open =
+        order.payment_status === 'unpaid' && order.status !== 'cancelled';
 
     const submit = async (payments: PaymentInput[]) => {
         setFailure(null);
@@ -99,7 +103,7 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
                     className="link link-hover flex w-fit items-center gap-1 text-sm"
                 >
                     <ArrowLeft className="size-4" aria-hidden />
-                    {open ? 'Tagihan terbuka' : 'Struk'}
+                    {open ? 'Tagihan terbuka' : 'Riwayat'}
                 </Link>
                 <header>
                     <h1 className="text-2xl font-semibold">
@@ -110,7 +114,7 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
                     <p className="text-sm">
                         {order.receipt_number ?? order.order_number} ·{' '}
                         {orderTypes.find(([t]) => t === order.type)?.[1]} ·{' '}
-                        {order.cashier} · {open ? 'Belum dibayar' : 'Lunas'}
+                        {order.cashier} · {orderState(order)}
                     </p>
                 </header>
 
@@ -138,6 +142,11 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
                                         {item.notes}
                                     </p>
                                 )}
+                                {item.refunded_quantity > 0 && (
+                                    <p className="text-sm">
+                                        {item.refunded_quantity} dikembalikan
+                                    </p>
+                                )}
                                 {open && can('sales.manage') && (
                                     <button
                                         type="button"
@@ -157,6 +166,8 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
 
                 <Totals amounts={order} />
 
+                <Reversals branchId={branchId} order={order} />
+
                 {open && session.data === null && (
                     <p role="alert" className="alert alert-warning">
                         <span>
@@ -170,10 +181,24 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
                 )}
 
                 <div className="flex flex-wrap gap-2">
+                    {open && can('sales.manage') && (
+                        <button
+                            type="button"
+                            className="btn btn-ghost text-error min-h-11"
+                            onClick={() => setCancelling(true)}
+                        >
+                            Batalkan pesanan
+                        </button>
+                    )}
+                    <ReverseButtons branchId={branchId} order={order} />
                     <button
                         type="button"
                         className="btn min-h-11"
-                        disabled={receipt.pending}
+                        disabled={
+                            receipt.pending ||
+                            (order.status === 'cancelled' &&
+                                order.paid_at === null)
+                        }
                         onClick={() => receipt.print(order.id)}
                     >
                         <Printer className="size-4" aria-hidden />
@@ -230,6 +255,18 @@ function Bill({ branchId, id }: { branchId: number; id: number }) {
                         onDone={() => setRemoving(null)}
                     />
                 )}
+            </Dialog>
+
+            <Dialog
+                open={cancelling}
+                title="Batalkan pesanan"
+                onClose={() => setCancelling(false)}
+            >
+                <CancelForm
+                    branchId={branchId}
+                    orderId={order.id}
+                    onDone={() => setCancelling(false)}
+                />
             </Dialog>
 
             <PaidDialog

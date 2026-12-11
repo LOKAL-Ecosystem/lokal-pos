@@ -58,11 +58,12 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 | `POST /branches/{b}/orders/quote` | Calculate totals without saving |
 | `POST /branches/{b}/orders` † | Create order, optionally with payments (one-step checkout) |
 | `GET /branches/{b}/orders/{id}` | One order |
-| `GET /branches/{b}/orders?payment_status=unpaid\|paid` | Open bills or latest receipts; full history with filters in 3d |
+| `GET /branches/{b}/orders?state=open\|paid\|refunded\|voided\|cancelled\|all` | Open bills and history; also `date_from`, `date_to`, `search` |
 | `POST /branches/{b}/orders/{id}/items` †, `/items/{item}/remove` † | Add to or take off an open bill |
 | `POST /branches/{b}/orders/{id}/payments` † | Pay an open bill (split supported) |
-| `POST /branches/{b}/orders/{id}/cancel`, `/void` † | Cancel, void |
-| `POST /branches/{b}/orders/{id}/refunds` †, `/refunds/{id}/approve` | Refunds |
+| `POST /branches/{b}/orders/{id}/cancel` † | Cancel an unpaid order (`reason`, `wasted`) |
+| `POST /branches/{b}/orders/{id}/refunds` † | Void or refund (`type`); performed at once by `sales.reverse`, otherwise a request |
+| `GET /branches/{b}/refunds`, `POST /branches/{b}/refunds/{id}/approve`, `/reject` | Pending requests and the decision on them |
 | `POST /branches/{b}/orders/{id}/receipt` | Receipt data; each call is one print and is logged |
 | `GET /branches/{b}/kitchen/orders`, `PATCH /{id}/status` | Kitchen |
 
@@ -80,7 +81,8 @@ Broadcast channel `private-branch.{b}.orders`: `OrderConfirmed`, `OrderStatusCha
 | `CRUD /branches/{b}/incomes` | Other income |
 | `CRUD /branches/{b}/shifts`; `POST /attendance/clock-in`, `/clock-out` | Workforce |
 | `CRUD /customers`, `GET /customers/{id}/orders`, `/loyalty` | Customers |
-| `GET /dashboard/summary`, `/sales-trend`, `/peak-hours`, `/top-products`, `/payment-methods`, `/branch-comparison` | Analytics |
+| `GET /dashboard/summary?date_from&date_to&branch_ids[]` | Figures of the day or range (`reports.view`), limited to the caller's branches |
+| `GET /dashboard/sales-trend`, `/peak-hours`, `/top-products`, `/payment-methods`, `/branch-comparison` | Analytics |
 | `GET /reports/{type}` | `sales, transactions, products, categories, branches, inventory, stock-movements, opname, purchasing, expenses, profit-loss, cash-sessions, payments` |
 | `POST /reports/{type}/exports`, `GET /exports/{id}` | Queued PDF/XLSX/CSV |
 | `GET /notifications`, `POST /notifications/{id}/read` | Notifications |

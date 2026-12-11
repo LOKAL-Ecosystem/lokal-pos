@@ -45,7 +45,7 @@
 | Reports | ✓ | B (by permission) | B | own session | – |
 | Consolidated financials | ✓ | – | – | – | – |
 
-Nobody may approve their own expense, adjustment or refund request, except the owner.
+Nobody may approve their own expense or adjustment request, except the owner. Voids and refunds are different: managers and up perform them directly, with a reason (see 4.5).
 
 ## 2.2 Account rules (built in step 1b)
 

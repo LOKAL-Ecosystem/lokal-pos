@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Sales\Actions\BuildCart;
+use App\Domain\Sales\Actions\CancelOrder;
 use App\Domain\Sales\Actions\ChangeOpenBill;
 use App\Domain\Sales\Actions\PayOrder;
 use App\Domain\Sales\Actions\PlaceOrder;
@@ -16,6 +17,7 @@ use App\Domain\Sales\Pricing\CartLine;
 use App\Domain\Sales\Pricing\PriceCalculator;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\AddItemsRequest;
+use App\Http\Requests\Api\V1\CancelOrderRequest;
 use App\Http\Requests\Api\V1\CartRequest;
 use App\Http\Requests\Api\V1\OrderRequest;
 use App\Http\Requests\Api\V1\PaymentRequest;
@@ -26,21 +28,46 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    /** Open bills, or the latest receipts. */
+    /**
+     * Open bills, receipts, or the history. Without sales.manage only today's
+     * orders are listed, though an exact number finds any day.
+     */
     public function index(Request $request, Branch $branch): JsonResponse
     {
         Gate::authorize(Permission::SalesOperate->value);
-        $status = PaymentStatus::tryFrom($request->string('payment_status')->value()) ?? PaymentStatus::Unpaid;
+        $actor = $this->actor($request);
+        $request->validate([
+            'state' => ['nullable', Rule::in(['open', 'paid', 'refunded', 'voided', 'cancelled', 'all'])],
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d'],
+            'search' => ['nullable', 'string', 'max:40'],
+        ]);
+
+        $state = $request->string('state')->value() ?: 'open';
+        $search = trim($request->string('search')->value());
+        $limited = $state !== 'open' && ! $actor->can(Permission::SalesManage->value);
+        $today = now($branch->timezone ?? $branch->organization->timezone)->toDateString();
 
         $orders = Order::query()
             ->where('branch_id', $branch->id)
-            ->where('payment_status', $status)
+            ->when($state === 'open', fn ($q) => $q->whereNull('paid_at')->whereNull('cancelled_at'))
+            ->when($state === 'paid', fn ($q) => $q->whereNotNull('paid_at'))
+            ->when($state === 'refunded', fn ($q) => $q->whereIn('payment_status', [PaymentStatus::Refunded, PaymentStatus::PartiallyRefunded]))
+            ->when($state === 'voided', fn ($q) => $q->where('payment_status', PaymentStatus::Voided))
+            ->when($state === 'cancelled', fn ($q) => $q->whereNull('paid_at')->whereNotNull('cancelled_at'))
+            ->when($request->string('date_from')->value(), fn ($q, $date) => $q->where('business_date', '>=', $date))
+            ->when($request->string('date_to')->value(), fn ($q, $date) => $q->where('business_date', '<=', $date))
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $limited
+                ? $q->where('receipt_number', $search)->orWhere('order_number', $search)
+                : $q->where('receipt_number', 'like', "%{$search}%")->orWhere('order_number', 'like', "%{$search}%")->orWhere('customer_name', 'like', "%{$search}%")))
+            ->when($limited && $search === '', fn ($q) => $q->where('business_date', $today))
             ->with('table', 'cashier')
             ->withSum('items', 'quantity')
-            ->latest($status === PaymentStatus::Paid ? 'paid_at' : 'created_at')
+            ->latest($state === 'paid' ? 'paid_at' : 'created_at')
             ->latest('id')
             ->paginate($this->perPage($request));
 
@@ -55,6 +82,8 @@ class OrderController extends Controller
                 'cashier' => $order->cashier->name,
                 'quantity' => (int) $order->getAttribute('items_sum_quantity'),
                 'total' => $order->total,
+                'payment_status' => $order->payment_status,
+                'status' => $order->status,
                 'created_at' => $order->created_at->toIso8601String(),
                 'paid_at' => $order->paid_at?->toIso8601String(),
             ]),
@@ -175,8 +204,22 @@ class OrderController extends Controller
         ]]);
     }
 
+    public function cancel(CancelOrderRequest $request, Branch $branch, Order $order, CancelOrder $cancel): OrderResource
+    {
+        abort_unless($order->branch_id === $branch->id, 404);
+
+        return $this->present($cancel(
+            $order,
+            $branch,
+            $this->actor($request),
+            $request->string('reason')->value(),
+            $request->boolean('wasted'),
+            $request->string('idempotency_key')->value(),
+        ));
+    }
+
     private function present(Order $order): OrderResource
     {
-        return new OrderResource($order->refresh()->load('branch', 'table', 'cashier', 'items.modifiers', 'payments'));
+        return new OrderResource($order->refresh()->load('branch', 'table', 'cashier', 'items.modifiers', 'payments', 'refunds.items'));
     }
 }

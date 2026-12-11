@@ -90,6 +90,13 @@ Events (kitchen broadcast, loyalty, notifications) fire after commit.
 
 Void and refund need an authorized approver and a reason. The approver chooses per item whether stock returns (unopened goods) or not (a drink already made). All are audit logged.
 
+- **Who.** Owner, admin and manager (`sales.reverse`) void or refund in one step. A cashier sends a request; nothing moves until it is approved or rejected, and an order has one pending request at a time. Cancelling an unpaid order is manager and up.
+- **Void** is possible only while the cash session that took the payment is open and nothing was refunded. Its payments are marked voided, so they leave the drawer and the sales figures.
+- **Refund** money goes back by one method per refund: cash, or a method the order was paid with, up to what came in by it. Cash comes out of the requester's own open drawer and cannot exceed what is in it.
+- **Value.** The amount paid is spread over the lines by their total, then over units. Rounding is taken on the running total, so refunding everything in pieces returns exactly what was paid. Cash is rounded to the branch step and never exceeds what is still held.
+- **Stock.** Restocked units return their share of the consumption snapshot at the cost they left at.
+- **History.** Without `sales.manage` a user lists today's orders only (open bills of any day), but an exact receipt or order number finds any day.
+
 ## 4.6 Stock
 
 - Valuation is moving weighted average per branch, updated on goods receipt, transfer in and manual stock in with a price. Bought into an empty or negative balance, the new price replaces the average.

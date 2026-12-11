@@ -23,6 +23,8 @@ class Payment extends Model
 {
     public const CONFIRMED = 'confirmed';
 
+    public const VOIDED = 'voided';
+
     public $timestamps = false;
 
     protected $guarded = [];

@@ -83,7 +83,7 @@ class ChangeOpenBill
             abort_if(
                 $quantity === $item->quantity && $bill->items()->count() === 1,
                 409,
-                'Item terakhir tidak bisa dihapus. Pembatalan pesanan belum tersedia.',
+                'Ini item terakhir. Batalkan pesanannya saja.',
             );
 
             $removed = [['name' => $item->product_name, 'variant' => $item->variant_name, 'quantity' => $quantity]];
@@ -122,6 +122,7 @@ class ChangeOpenBill
             }
 
             abort_unless($bill->paid_at === null, 409, 'Pesanan sudah dibayar.');
+            abort_unless($bill->cancelled_at === null, 409, 'Pesanan sudah dibatalkan.');
             $change($bill, $hash);
 
             return $bill;

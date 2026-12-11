@@ -8,7 +8,7 @@ import { UserMenu } from './UserMenu';
 const tabs = [
     ['/pos', 'Jual'],
     ['/pos/bills', 'Tagihan'],
-    ['/pos/receipts', 'Struk'],
+    ['/pos/receipts', 'Riwayat'],
     ['/pos/tables', 'Meja'],
 ] as const;
 

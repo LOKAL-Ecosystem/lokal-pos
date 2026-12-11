@@ -21,7 +21,7 @@ Done when: every balance equals the sum of its ledger movements.
 - **3a** (done) Cash registers and sessions with pay-in, pay-out and reconciliation.
 - **3b** (done) Pricing engine and checkout with automatic deduction (API only; the screen is 3c).
 - **3c** (done) POS screen, split payment, tables, receipts, adding to and reducing an open bill.
-- **3d** History, cancel, void, refund, basic daily sales dashboard.
+- **3d** (done) History, cancel, void, refund, basic daily sales dashboard (figures and tables; charts come with the full dashboard).
 
 Done when: concurrent and repeated checkout tests show no double payment or deduction.
 

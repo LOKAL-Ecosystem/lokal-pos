@@ -42,6 +42,7 @@ function Summary({ session }: { session: SessionDetail }) {
     const figures = [
         ['Modal awal', session.opening_float],
         ['Penjualan tunai', session.cash_sales],
+        ['Refund tunai', session.cash_refunds],
         ['Kas masuk', session.pay_in],
         ['Kas keluar', session.pay_out],
         ['Seharusnya di laci', session.expected_cash],

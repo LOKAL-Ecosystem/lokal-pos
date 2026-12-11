@@ -12,7 +12,8 @@ import {
     watchSessions,
 } from './support';
 
-// The selling screen: cart, payment, open bills, tables and receipts.
+// The selling screen: cart, payment, open bills, tables, history, reversals
+// and the day's figures.
 test.describe.configure({ mode: 'serial' });
 watchSessions();
 
@@ -213,6 +214,89 @@ test('a receipt printed again says so', async () => {
     await cashier.locator('tbody tr').last().getByRole('button').click();
     await expect(paper(cashier)).toContainText('CETAK ULANG');
     await expectNoSidewaysScroll(cashier);
+});
+
+test('a cashier asks for a refund and a manager approves it', async () => {
+    await cashier.goto('/pos/receipts');
+    await cashier.locator('tbody tr').last().getByRole('link').click();
+    await button(cashier, 'Ajukan refund').click();
+    await dialog(cashier)
+        .getByLabel('Jumlah Kopi tubruk (Reguler)')
+        .selectOption('1');
+    await field(cashier, 'Alasan').fill('Salah pesan');
+    await button(cashier, 'Kirim pengajuan').click();
+    await expect(dialog(cashier)).toContainText(
+        /Pengajuan Rp\s?16\.500 sudah dikirim/,
+    );
+    await button(cashier, 'Selesai').click();
+    await sees(cashier, /Refund · Menunggu persetujuan/);
+    await expect(button(cashier, 'Ajukan refund')).toHaveCount(0);
+    await expect(button(cashier, 'Setujui')).toHaveCount(0);
+
+    await manager.goto('/pos/receipts');
+    await manager.getByRole('link', { name: /^Periksa/ }).click();
+    await button(manager, 'Setujui').click();
+    await sees(manager, /Disetujui\. Kembalikan/);
+    await sees(manager, /Refund · Disetujui/);
+    await sees(manager, '1 dikembalikan');
+});
+
+test('a manager voids a sale straight away', async () => {
+    await manager.goto('/pos/receipts');
+    await manager.locator('tbody tr').nth(1).getByRole('link').click();
+    await button(manager, 'Void').click();
+    await dialog(manager)
+        .getByRole('checkbox', { name: 'Kembalikan bahan ke stok' })
+        .check();
+    await field(manager, 'Alasan').fill('Dobel input');
+    await button(manager, 'Proses void').click();
+    await expect(dialog(manager)).toContainText('Void tercatat');
+    await button(manager, 'Selesai').click();
+    await sees(manager, /Void · Disetujui/);
+
+    await manager.goto('/pos/receipts');
+    await field(manager, 'Status').selectOption('voided');
+    await expect(manager.locator('tbody tr')).toHaveCount(1);
+});
+
+test('an unpaid bill is cancelled by a manager', async () => {
+    await cashier.goto('/pos');
+    await button(cashier, 'Dine-in').click();
+    await product(cashier, 'Kopi tubruk').click();
+    await cashier.getByLabel('Meja').selectOption({ label: 'Meja 1' });
+    await button(cashier, 'Simpan tagihan').click();
+    await sees(cashier, /Tagihan .* disimpan/);
+
+    await manager.goto('/pos/bills');
+    await manager.getByRole('link', { name: /Meja 1/ }).click();
+    await button(manager, 'Batalkan pesanan').click();
+    await field(manager, 'Alasan').fill('Tamu pergi');
+    await dialog(manager)
+        .getByRole('button', { name: 'Batalkan pesanan' })
+        .click();
+    await sees(manager, 'Pesanan dibatalkan.');
+    await sees(manager, /· Dibatalkan/);
+    await expect(button(manager, /^Bayar/)).toHaveCount(0);
+});
+
+test('the dashboard shows what is left of the day', async () => {
+    await manager.goto('/');
+    const summary = manager.locator('dl[aria-label="Ringkasan"]');
+    // Sales of 47,000 and 30,000 net, less one coffee refunded; the void is out.
+    await expect(summary).toContainText(/Rp\s?62\.000/);
+    await expect(summary).toContainText(/Rp\s?68\.200/);
+    await expectNoSidewaysScroll(manager);
+    await button(manager, 'Kemarin').click();
+    await sees(manager, 'Belum ada pembayaran');
+
+    await manager.setViewportSize(phone);
+    await button(manager, 'Hari ini').click();
+    await expect(summary).toContainText(/Rp\s?62\.000/);
+    await expectNoSidewaysScroll(manager);
+
+    await cashier.goto('/');
+    await sees(cashier, 'Cabang terpilih');
+    await expect(cashier.getByText('Penjualan bersih')).toHaveCount(0);
 });
 
 test('on a phone the cart opens as a sheet', async () => {

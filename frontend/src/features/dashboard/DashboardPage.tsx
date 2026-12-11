@@ -5,13 +5,23 @@ import { StatusBadge } from '@/components/ui/Badge';
 import { useMe } from '@/features/auth/api';
 import { useCan } from '@/lib/permissions';
 import { useSelectedBranch } from '@/stores/branch';
+import { SalesDashboard } from './SalesDashboard';
 
-// Sales figures appear here once the POS records transactions (phase 3).
+// Sales figures for those who may see reports; the branch list for everyone else.
 export function DashboardPage() {
     const { data: me } = useMe();
     const selected = useSelectedBranch();
     const can = useCan();
     const branches = selected ? [selected] : (me?.branches ?? []);
+
+    if (can('reports.view') && (me?.branches.length ?? 0) > 0) {
+        return (
+            <>
+                <PageHeader title={`Selamat datang, ${me?.name ?? ''}`} />
+                <SalesDashboard />
+            </>
+        );
+    }
 
     return (
         <>

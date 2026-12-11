@@ -313,7 +313,7 @@ test('a cashier adds to a bill, a manager takes off it', function () {
     postJson("{$url}/items", ['items' => [['variant_id' => $shop['variant'], 'quantity' => 5]]], ['Idempotency-Key' => 'add-1'])->assertConflict();
 
     getJson("/api/v1/branches/{$a->id}/tables")->assertJsonPath('data.0.open_bills', 1);
-    getJson(ordersUrl($a->id).'?payment_status=unpaid')->assertJsonPath('data.0.quantity', 3)->assertJsonPath('data.0.table', 'Meja 1');
+    getJson(ordersUrl($a->id).'?state=open')->assertJsonPath('data.0.quantity', 3)->assertJsonPath('data.0.table', 'Meja 1');
 
     $first = getJson($url)->json('data.items.0.id');
     $remove = fn (int $quantity, string $key, bool $wasted = true) => postJson("{$url}/items/{$first}/remove", ['quantity' => $quantity, 'reason' => 'Salah pesan', 'wasted' => $wasted], ['Idempotency-Key' => $key]);
@@ -344,7 +344,7 @@ test('a cashier adds to a bill, a manager takes off it', function () {
 
     postJson("{$url}/items", $more, ['Idempotency-Key' => 'add-2'])->assertConflict();
     getJson("/api/v1/branches/{$a->id}/tables")->assertJsonPath('data.0.open_bills', 0);
-    getJson(ordersUrl($a->id).'?payment_status=paid')->assertJsonPath('data.0.id', $id);
+    getJson(ordersUrl($a->id).'?state=paid')->assertJsonPath('data.0.id', $id);
     expect($table)->toBeInt();
 });
 

@@ -2,10 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Domain\Sales\Enums\PaymentStatus;
 use App\Domain\Sales\Models\Order;
 use App\Domain\Sales\Models\OrderItem;
 use App\Domain\Sales\Models\OrderItemModifier;
 use App\Domain\Sales\Models\Payment;
+use App\Domain\Sales\Models\Refund;
+use App\Domain\Sales\Models\RefundItem;
+use App\Domain\Workforce\Models\CashSession;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,6 +32,9 @@ class OrderResource extends JsonResource
             'table' => $this->table?->name,
             'status' => $this->status,
             'payment_status' => $this->payment_status,
+            // A void is possible while the drawer that took the money is open.
+            'can_void' => $this->payment_status === PaymentStatus::Paid
+                && CashSession::query()->whereKey($this->cash_register_session_id)->whereNull('closed_at')->exists(),
             'customer_name' => $this->customer_name,
             'notes' => $this->notes,
             'cashier' => $this->cashier->name,
@@ -53,7 +60,21 @@ class OrderResource extends JsonResource
                 'discount' => $item->discount,
                 'line_total' => $item->line_total,
                 'notes' => $item->notes,
+                'refunded_quantity' => $this->refunds->where('status', Refund::APPROVED)->where('type', Refund::REFUND)
+                    ->flatMap->items->where('order_item_id', $item->id)->sum('quantity'),
                 'modifiers' => $item->modifiers->map(fn (OrderItemModifier $m): array => ['name' => $m->name, 'price' => $m->price]),
+            ]),
+            'refunds' => $this->refunds->map(fn (Refund $refund): array => [
+                'id' => $refund->id,
+                'type' => $refund->type,
+                'status' => $refund->status,
+                'amount' => $refund->amount,
+                'method' => $refund->method,
+                'reason' => $refund->reason,
+                'decision_note' => $refund->decision_note,
+                'items' => $refund->items->map(fn (RefundItem $item): array => [
+                    'id' => $item->id, 'order_item_id' => $item->order_item_id, 'quantity' => $item->quantity,
+                ]),
             ]),
             'payments' => $this->payments->map(fn (Payment $payment): array => [
                 'method' => $payment->method,
