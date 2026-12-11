@@ -1,0 +1,80 @@
+# 5. API Structure
+
+Base path `/api/v1`. `{b}` = branch id; these routes require access to that branch. `CRUD` = list, create, show, update, delete (soft delete or deactivate).
+
+## 5.1 Conventions
+
+- Lists: `?page=&per_page=&sort=-created_at&search=&filter[status]=`
+- Success: `{ data, meta, links }`. Error: `{ message, code, errors }`.
+- Money and quantities are strings.
+- `†` requires `Idempotency-Key`.
+- Status codes: 401 unauthenticated, 403 forbidden, 404 also for other branches' records, 409 state conflict, 422 validation, 429 rate limited.
+
+## 5.2 Auth and administration
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /sanctum/csrf-cookie` | CSRF cookie |
+| `POST /auth/login`, `/auth/logout` | Session |
+| `POST /auth/forgot-password`, `/auth/reset-password` | Recovery |
+| `GET /me` | User, permissions, accessible branches |
+| `PATCH /me`, `PUT /me/password` | Profile |
+| `CRUD /branches` | Branches |
+| `CRUD /employees`, `PUT /employees/{id}/branches` | Employees |
+| `CRUD /users`, `POST /users/{id}/activate`, `/deactivate` | Accounts |
+| `GET /roles`, `PUT /roles/{id}/permissions` | RBAC |
+| `GET, PUT /settings` | Business settings |
+| `GET /activity-logs` | Audit trail |
+
+## 5.3 Catalog and inventory
+
+| Endpoint | Purpose |
+|---|---|
+| `CRUD /categories`, `/products`, `/modifier-groups`, `/ingredients` | Central master data |
+| `GET /units` | Units |
+| `POST /products/{id}/image` | Upload |
+| `CRUD /products/{id}/variants` | Variants |
+| `PUT /variants/{id}/recipe`, `/modifiers/{id}/recipe` | Recipes |
+| `GET /branches/{b}/catalog` | POS menu: resolved price and availability |
+| `PUT /branches/{b}/catalog/{variant}` | Branch override |
+| `GET /branches/{b}/inventory` | Stock, value, low-stock flags |
+| `GET /branches/{b}/stock-movements` | Ledger |
+| `POST /branches/{b}/stock-entries` † | Stock in, out, waste, expired |
+| `/branches/{b}/stock-adjustments` + `/{id}/approve`, `/reject` | Adjustments |
+| `/branches/{b}/stock-opnames` + `/{id}/items`, `/submit`, `/approve` | Opname |
+| `/stock-transfers` + `/{id}/approve`, `/reject`, `/ship` †, `/receive` † | Transfers |
+
+## 5.4 Sales and operations
+
+| Endpoint | Purpose |
+|---|---|
+| `/branches/{b}/cash-registers`, `/cash-sessions` + `/open`, `/{id}/close`, `/{id}/movements`, `/{id}/summary` | Cash |
+| `CRUD /branches/{b}/tables` | Tables |
+| `POST /branches/{b}/orders/quote` | Calculate totals without saving |
+| `POST /branches/{b}/orders` † | Create order, optionally with payments (one-step checkout) |
+| `GET /branches/{b}/orders`, `/{id}`; `PATCH /{id}` | History; edit open bill |
+| `POST /branches/{b}/orders/{id}/payments` † | Pay (split supported) |
+| `POST /branches/{b}/orders/{id}/cancel`, `/void` † | Cancel, void |
+| `POST /branches/{b}/orders/{id}/refunds` †, `/refunds/{id}/approve` | Refunds |
+| `GET /branches/{b}/orders/{id}/receipt` | Receipt data (print and reprint, logged) |
+| `GET /branches/{b}/kitchen/orders`, `PATCH /{id}/status` | Kitchen |
+
+Broadcast channel `private-branch.{b}.orders`: `OrderConfirmed`, `OrderStatusChanged`, `OrderCancelled`.
+
+## 5.5 Purchasing, finance, people, reports
+
+| Endpoint | Purpose |
+|---|---|
+| `CRUD /suppliers` | Suppliers |
+| `/branches/{b}/purchase-orders` + `/{id}/submit`, `/cancel`, `/receipts` †, `/payments` † | Purchasing |
+| `CRUD /expense-categories`, `/branches/{b}/expenses`, `/{id}/approve`, `/reject` | Expenses |
+| `CRUD /branches/{b}/incomes` | Other income |
+| `CRUD /branches/{b}/shifts`; `POST /attendance/clock-in`, `/clock-out` | Workforce |
+| `CRUD /customers`, `GET /customers/{id}/orders`, `/loyalty` | Customers |
+| `GET /dashboard/summary`, `/sales-trend`, `/peak-hours`, `/top-products`, `/payment-methods`, `/branch-comparison` | Analytics |
+| `GET /reports/{type}` | `sales, transactions, products, categories, branches, inventory, stock-movements, opname, purchasing, expenses, profit-loss, cash-sessions, payments` |
+| `POST /reports/{type}/exports`, `GET /exports/{id}` | Queued PDF/XLSX/CSV |
+| `GET /notifications`, `POST /notifications/{id}/read` | Notifications |
+| `POST /webhooks/payments/{provider}` | Signed gateway callback |
+
+Dashboard and report filters: `date_from`, `date_to`, `branch_ids[]`, `category_id`, `payment_method`. Requested branches are always intersected with the user's allowed branches.

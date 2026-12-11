@@ -1,0 +1,45 @@
+# 7. Implementation Roadmap
+
+Each step ends with passing tests and a short demo. Tests and authorization are written with each module, not saved for the end.
+
+## Phase 1: Foundation
+- **1a** `git init`, commit the starter kit, convert to API + `frontend/`, Sanctum auth, test database.
+- **1b** Organization, branches, roles, permissions, branch isolation, audit log.
+- **1c** Theme, base components, dashboard layout, branch selector, user and employee screens.
+
+Done when: an owner sees all branches, a manager gets 404 on another branch's data, and tests prove it.
+
+## Phase 2: Catalog and inventory
+- **2a** Categories, products, variants, modifiers, branch pricing.
+- **2b** Units, ingredients, branch stock, ledger, stock entries, adjustments, opname.
+- **2c** Recipes and theoretical cost.
+
+Done when: every balance equals the sum of its ledger movements.
+
+## Phase 3: Core POS
+- **3a** Cash registers and sessions with reconciliation.
+- **3b** Pricing engine and checkout with automatic deduction.
+- **3c** POS screen, split payment, tables, receipts.
+- **3d** History, cancel, void, refund, basic daily sales dashboard.
+
+Done when: concurrent and repeated checkout tests show no double payment or deduction.
+
+## Phase 4: Operations
+Kitchen display with real-time updates; stock transfers; suppliers and purchasing; shift scheduling and attendance.
+
+## Phase 5: Finance
+Expenses with approval and attachments, other income, cash flow, COGS, profit and loss, full dashboard.
+
+## Phase 6: Advanced
+Customers and loyalty, payment gateway, notifications, advanced analytics, PDF/XLSX/CSV export.
+
+## Phase 7: Hardening and deployment
+Authorization sweep over all endpoints, load testing, query tuning, API documentation, deployment and backup guide, PRD and technical specification finalized from these documents.
+
+## Changes from the suggested roadmap
+- Cashier sessions move from phase 4 to phase 3, because cash payments depend on them.
+- Employee basics move to phase 1, because branch access depends on them.
+- Testing runs through every phase.
+
+## Not in scope unless requested
+Offline selling, direct ESC/POS or cash drawer drivers (browser printing is used), semi-finished recipes (syrup made from sugar), multi-currency, self-service SaaS signup, payroll.
