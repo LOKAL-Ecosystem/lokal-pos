@@ -119,6 +119,18 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/products/:id/recipe',
+                        element: page(
+                            () => import('@/features/recipes/ProductRecipePage'),
+                        ),
+                    },
+                    {
+                        path: '/modifiers/:id/recipe',
+                        element: page(
+                            () => import('@/features/recipes/ModifierRecipePage'),
+                        ),
+                    },
+                    {
                         path: '/branches',
                         element: page(
                             () => import('@/features/branches/BranchesPage'),

@@ -130,6 +130,8 @@ erDiagram
 
 **payments**: `order_id`, `method` (cash, qris, bank_transfer, card, ewallet), `amount`, `tendered`, `change`, `reference`, `status` (pending, confirmed, failed, voided), `provider`, `provider_reference`. Unique (`provider`, `provider_reference`).
 
+**recipes / recipe_items**: a recipe belongs to one variant or one modifier. An item has `ingredient_id` and `quantity`, or on a modifier `replaces_ingredient_id` with no quantity.
+
 **branch_inventories**: `branch_id`, `ingredient_id`, `quantity`, `average_cost`, `minimum_quantity`. Unique (`branch_id`, `ingredient_id`).
 
 **stock_movements** (append-only): `branch_id`, `ingredient_id`, `type`, `quantity` (signed), `unit_cost`, `balance_after`, `reference_type`, `reference_id`, `user_id`, `reason`, `occurred_at`.

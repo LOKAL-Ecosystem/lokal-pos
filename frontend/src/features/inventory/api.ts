@@ -108,6 +108,7 @@ function useStockMutation<TInput, TResult>(
                     'adjustment',
                     'opnames',
                     'opname',
+                    'recipes',
                 ].map((key) => client.invalidateQueries({ queryKey: [key] })),
             ),
         onError: (error: Error) => toast.error(error.message),

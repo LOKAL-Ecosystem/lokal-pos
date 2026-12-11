@@ -80,6 +80,7 @@ const catalogKeys = [
     'product',
     'modifier-groups',
     'catalog',
+    'recipes',
 ];
 
 /**

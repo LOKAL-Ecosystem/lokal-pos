@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Domain\Catalog\Models\Category;
+use App\Domain\Catalog\Models\Modifier;
 use App\Domain\Catalog\Models\ModifierGroup;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
@@ -79,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
             'product' => Product::class,
             'variant' => ProductVariant::class,
             'modifierGroup' => ModifierGroup::class,
+            'modifier' => Modifier::class,
             'ingredient' => Ingredient::class,
         ];
 

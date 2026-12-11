@@ -42,12 +42,16 @@ class IngredientRequest extends FormRequest
                 return;
             }
 
-            foreach (['stock_movements', 'stock_adjustment_items', 'stock_opname_items'] as $table) {
+            foreach (['stock_movements', 'stock_adjustment_items', 'stock_opname_items', 'recipe_items'] as $table) {
                 if (DB::table($table)->where('ingredient_id', $ingredient->id)->exists()) {
-                    $fail('Satuan tidak bisa diubah setelah bahan punya riwayat stok.');
+                    $fail('Satuan tidak bisa diubah setelah bahan punya riwayat stok atau dipakai resep.');
 
                     return;
                 }
+            }
+
+            if (DB::table('recipe_items')->where('replaces_ingredient_id', $ingredient->id)->exists()) {
+                $fail('Satuan tidak bisa diubah selama bahan diganti oleh sebuah tambahan.');
             }
         };
     }

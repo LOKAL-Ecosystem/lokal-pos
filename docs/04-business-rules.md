@@ -90,6 +90,13 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - Transfers: `pending → approved → shipped → received`, or `rejected`. Stock leaves the source at **shipped** and arrives at **received**; in between it is in transit. Short receipts are recorded as a discrepancy with a reason.
 - Purchase orders: `draft → ordered → partially_received → received`, or `cancelled`. Stock changes only through goods receipts.
 
+## 4.6a Recipes and theoretical cost
+
+- A variant recipe lists ingredients and quantities. A modifier either adds ingredients (extra shot) or replaces one with another of the same unit (fresh milk → oat milk), taking the quantity the variant uses.
+- What one unit consumes: the variant recipe, plus every addition, then the replacements. So a replacement also covers amounts other modifiers added, and replacements never chain.
+- Theoretical cost uses the branch's average cost, or without a branch the average over the user's branches weighted by stock on hand. Ingredients never bought count as zero and are named.
+- A variant without a recipe uses its manual cost.
+
 ## 4.7 Cash sessions
 
 - A cashier needs an open session to take payment; one open session per register and per user.

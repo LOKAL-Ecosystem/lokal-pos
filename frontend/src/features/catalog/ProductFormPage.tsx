@@ -299,6 +299,29 @@ function ProductForm({
             </Section>
 
             <Section
+                title="Resep"
+                description="Bahan yang terpakai per porsi, perkiraan modal, dan margin."
+            >
+                {id === null ? (
+                    <p className="text-sm">
+                        Simpan produk dulu, lalu atur resepnya.
+                    </p>
+                ) : isDirty ? (
+                    // Leaving now would lose the changes above.
+                    <p className="text-sm">
+                        Simpan perubahan produk sebelum membuka resep.
+                    </p>
+                ) : (
+                    <Link
+                        to={`/products/${id}/recipe`}
+                        className="btn btn-outline btn-primary w-fit"
+                    >
+                        Atur resep
+                    </Link>
+                )}
+            </Section>
+
+            <Section
                 title="Tambahan"
                 description="Pilihan yang ditawarkan kasir saat menjual produk ini."
             >

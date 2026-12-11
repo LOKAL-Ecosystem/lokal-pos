@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\ModifierGroupController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\StockAdjustmentController;
@@ -56,6 +57,11 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
             Route::post("stock-opnames/{stockOpname}/{$step}", [StockOpnameController::class, $step])->name("stock-opnames.{$step}");
         }
     });
+
+    Route::get('products/{product}/recipes', [RecipeController::class, 'product'])->name('products.recipes');
+    Route::get('modifier-groups/{modifierGroup}/recipes', [RecipeController::class, 'group'])->name('modifier-groups.recipes');
+    Route::put('variants/{variant}/recipe', [RecipeController::class, 'updateVariant'])->name('variants.recipe');
+    Route::put('modifiers/{modifier}/recipe', [RecipeController::class, 'updateModifier'])->name('modifiers.recipe');
 
     Route::apiResource('categories', CategoryController::class)->except('show');
     Route::post('products/{product}/image', [ProductController::class, 'storeImage'])->name('products.image.store');

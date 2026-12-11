@@ -2,8 +2,12 @@
 
 namespace App\Domain\Catalog\Models;
 
+use App\Domain\Identity\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -18,6 +22,23 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Modifier extends Model
 {
     use SoftDeletes;
+
+    /** @return BelongsTo<ModifierGroup, $this> */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(ModifierGroup::class, 'modifier_group_id');
+    }
+
+    /**
+     * Modifiers belong to the business through their group.
+     *
+     * @param  Builder<Modifier>  $query
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, User $user): void
+    {
+        $query->whereHas('group', fn (Builder $group) => $group->where('organization_id', $user->organization_id));
+    }
 
     /** @return array<string, string> */
     protected function casts(): array

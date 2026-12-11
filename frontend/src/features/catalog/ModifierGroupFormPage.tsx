@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Field } from '@/components/form/Field';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -179,6 +179,26 @@ function GroupForm({
                     Tambah pilihan
                 </button>
             </Section>
+
+            {id !== null && (
+                <Section
+                    title="Resep"
+                    description="Bahan yang ditambah atau diganti oleh tiap pilihan."
+                >
+                    {isDirty ? (
+                        <p className="text-sm">
+                            Simpan perubahan grup sebelum membuka resep.
+                        </p>
+                    ) : (
+                        <Link
+                            to={`/modifiers/${id}/recipe`}
+                            className="btn btn-outline btn-primary w-fit"
+                        >
+                            Atur resep
+                        </Link>
+                    )}
+                </Section>
+            )}
 
             <div className="border-base-300 bg-base-100 sticky bottom-0 flex justify-between gap-2 border-t py-3">
                 {id !== null && (

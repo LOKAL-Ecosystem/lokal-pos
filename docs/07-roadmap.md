@@ -13,7 +13,7 @@ Done when: an owner sees all branches, a manager gets 404 on another branch's da
 ## Phase 2: Catalog and inventory
 - **2a** (done) Categories, products, variants, modifiers, product images, branch pricing and availability.
 - **2b** (done) Units, ingredients, branch stock, ledger, stock entries, adjustments, opname, low-stock flags.
-- **2c** Recipes and theoretical cost.
+- **2c** (done) Recipes for variants and modifiers (add or replace ingredients), theoretical cost and margin.
 
 Done when: every balance equals the sum of its ledger movements.
 

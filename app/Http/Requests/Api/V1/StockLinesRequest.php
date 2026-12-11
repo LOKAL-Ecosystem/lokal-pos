@@ -47,7 +47,7 @@ abstract class StockLinesRequest extends FormRequest
             $units = Ingredient::query()->whereKey(array_column($items, 'ingredient_id'))->get()->pluck('unit', 'id');
 
             foreach ($items as $index => $item) {
-                if (Unit::from($item['unit'])->base() !== $units->get((int) $item['ingredient_id'])) {
+                if (isset($item['unit']) && Unit::from($item['unit'])->base() !== $units->get((int) $item['ingredient_id'])) {
                     $validator->errors()->add("items.{$index}.unit", 'Satuan tidak cocok dengan bahan ini.');
                 }
             }

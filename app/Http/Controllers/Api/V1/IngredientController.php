@@ -10,6 +10,7 @@ use App\Domain\Inventory\Models\BranchInventory;
 use App\Domain\Inventory\Models\Ingredient;
 use App\Domain\Inventory\Models\StockAdjustment;
 use App\Domain\Inventory\Models\StockOpname;
+use App\Domain\Recipes\Models\Recipe;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IngredientRequest;
 use App\Support\Audit\Audit;
@@ -73,6 +74,13 @@ class IngredientController extends Controller
         $counting = StockOpname::query()->whereIn('status', OpnameStatus::open())
             ->whereRelation('items', 'ingredient_id', $ingredient->id)->exists();
         abort_if($pending || $counting, 409, 'Selesaikan dulu penyesuaian atau opname yang memuat bahan ini.');
+
+        // Recipes of removed products or modifiers no longer matter.
+        $inRecipe = Recipe::query()
+            ->where(fn ($query) => $query->whereHas('variant.product')->orWhereHas('modifier.group'))
+            ->whereHas('items', fn ($items) => $items->where('ingredient_id', $ingredient->id)->orWhere('replaces_ingredient_id', $ingredient->id))
+            ->exists();
+        abort_if($inRecipe, 409, 'Bahan masih dipakai di resep. Ubah resepnya dulu.');
 
         DB::transaction(function () use ($ingredient): void {
             $ingredient->delete();
