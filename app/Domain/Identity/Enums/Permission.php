@@ -16,6 +16,9 @@ enum Permission: string
     case ActivityLogsView = 'activity_logs.view';
     case CatalogManage = 'catalog.manage';
     case CatalogBranchPricing = 'catalog.branch_pricing';
+    case InventoryView = 'inventory.view';
+    case InventoryManage = 'inventory.manage';
+    case InventoryApprove = 'inventory.approve';
     case RolesManage = 'roles.manage';
     case SettingsManage = 'settings.manage';
 
@@ -28,8 +31,11 @@ enum Permission: string
             self::EmployeesManage => 'Mengelola karyawan',
             self::UsersManage => 'Mengelola akun pengguna',
             self::ActivityLogsView => 'Melihat log aktivitas',
-            self::CatalogManage => 'Mengelola produk dan menu pusat',
+            self::CatalogManage => 'Mengelola produk, bahan baku, dan menu pusat',
             self::CatalogBranchPricing => 'Mengatur harga dan ketersediaan cabang',
+            self::InventoryView => 'Melihat stok',
+            self::InventoryManage => 'Mencatat stok dan opname',
+            self::InventoryApprove => 'Menyetujui penyesuaian dan opname',
             self::RolesManage => 'Mengatur peran dan izin',
             self::SettingsManage => 'Mengubah pengaturan bisnis',
         };
@@ -49,7 +55,8 @@ enum Permission: string
         return match ($this) {
             self::BranchesCreate, self::RolesManage, self::SettingsManage => [RoleName::Owner],
             self::BranchesUpdate, self::ActivityLogsView, self::CatalogManage => [RoleName::Owner, RoleName::Admin],
-            self::EmployeesView, self::EmployeesManage, self::UsersManage, self::CatalogBranchPricing => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
+            self::EmployeesView, self::EmployeesManage, self::UsersManage, self::CatalogBranchPricing,
+            self::InventoryView, self::InventoryManage, self::InventoryApprove => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
         };
     }
 }

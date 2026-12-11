@@ -5,12 +5,16 @@ use App\Http\Controllers\Api\V1\BranchCatalogController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\EmployeeController;
+use App\Http\Controllers\Api\V1\IngredientController;
+use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\ModifierGroupController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\StockAdjustmentController;
+use App\Http\Controllers\Api\V1\StockOpnameController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +34,28 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
 
     Route::get('branches/{branch}/catalog', [BranchCatalogController::class, 'index'])->name('branches.catalog');
     Route::put('branches/{branch}/catalog/{variant}', [BranchCatalogController::class, 'update'])->name('branches.catalog.update');
+
+    Route::get('units', [IngredientController::class, 'units'])->name('units.index');
+    Route::apiResource('ingredients', IngredientController::class)->except('show');
+
+    Route::prefix('branches/{branch}')->name('branches.')->group(function () {
+        Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
+        Route::put('inventory/{ingredient}', [InventoryController::class, 'setMinimum'])->name('inventory.update');
+        Route::get('stock-movements', [InventoryController::class, 'movements'])->name('stock-movements.index');
+        Route::post('stock-entries', [InventoryController::class, 'storeEntry'])->name('stock-entries.store');
+
+        Route::apiResource('stock-adjustments', StockAdjustmentController::class)
+            ->only('index', 'store', 'show')->parameters(['stock-adjustments' => 'stockAdjustment']);
+        Route::post('stock-adjustments/{stockAdjustment}/approve', [StockAdjustmentController::class, 'approve'])->name('stock-adjustments.approve');
+        Route::post('stock-adjustments/{stockAdjustment}/reject', [StockAdjustmentController::class, 'reject'])->name('stock-adjustments.reject');
+
+        Route::apiResource('stock-opnames', StockOpnameController::class)
+            ->only('index', 'store', 'show')->parameters(['stock-opnames' => 'stockOpname']);
+        Route::put('stock-opnames/{stockOpname}/items', [StockOpnameController::class, 'items'])->name('stock-opnames.items');
+        foreach (['submit', 'approve', 'cancel'] as $step) {
+            Route::post("stock-opnames/{stockOpname}/{$step}", [StockOpnameController::class, $step])->name("stock-opnames.{$step}");
+        }
+    });
 
     Route::apiResource('categories', CategoryController::class)->except('show');
     Route::post('products/{product}/image', [ProductController::class, 'storeImage'])->name('products.image.store');

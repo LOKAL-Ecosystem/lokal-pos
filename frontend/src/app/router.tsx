@@ -17,6 +17,7 @@ const page = (load: () => Promise<{ default: ComponentType }>) => {
 const branchForm = () => import('@/features/branches/BranchFormPage');
 const employeeForm = () => import('@/features/employees/EmployeeFormPage');
 const BranchForm = page(branchForm);
+const StockForm = page(() => import('@/features/inventory/StockFormPage'));
 const ProductForm = page(
     () => import('@/features/catalog/ProductFormPage'),
 );
@@ -68,6 +69,53 @@ export const router = createBrowserRouter([
                         path: '/menu',
                         element: page(
                             () => import('@/features/catalog/BranchMenuPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock',
+                        element: page(
+                            () => import('@/features/inventory/StockPage'),
+                        ),
+                    },
+                    { path: '/stock/entry', element: StockForm },
+                    {
+                        path: '/stock/movements',
+                        element: page(
+                            () => import('@/features/inventory/MovementsPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/adjustments',
+                        element: page(
+                            () => import('@/features/inventory/AdjustmentsPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/adjustments/new',
+                        element: StockForm,
+                    },
+                    {
+                        path: '/stock/adjustments/:id',
+                        element: page(
+                            () => import('@/features/inventory/AdjustmentDetailPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/opnames',
+                        element: page(
+                            () => import('@/features/inventory/OpnamesPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/opnames/:id',
+                        element: page(
+                            () => import('@/features/inventory/OpnameDetailPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/ingredients',
+                        element: page(
+                            () => import('@/features/inventory/IngredientsPage'),
                         ),
                     },
                     {

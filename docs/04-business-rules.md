@@ -82,7 +82,9 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 
 ## 4.6 Stock
 
-- Valuation is moving weighted average per branch, updated on goods receipt and transfer in.
+- Valuation is moving weighted average per branch, updated on goods receipt, transfer in and manual stock in with a price. Bought into an empty or negative balance, the new price replaces the average.
+- Manual stock out, waste, expired and adjustments cannot take stock below zero unless the branch allows it. An opname always posts: it states what is on the shelf.
+- One open opname per branch. Whoever submits it cannot approve it, and the same holds for adjustments, except for the owner.
 - Adjustments are requested, then approved; stock changes on approval.
 - Opname captures system quantity when counting starts; approval posts the difference as a movement, so sales made during counting are not lost.
 - Transfers: `pending → approved → shipped → received`, or `rejected`. Stock leaves the source at **shipped** and arrives at **received**; in between it is in transit. Short receipts are recorded as a discrepancy with a reason.

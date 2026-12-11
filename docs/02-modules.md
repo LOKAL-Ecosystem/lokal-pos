@@ -28,7 +28,7 @@
 | Business settings, roles | ✓ | – | – | – | – |
 | Branch configuration | ✓ | B | – | – | – |
 | Users and employees | ✓ | B | B | – | – |
-| Catalog (central) | ✓ | ✓ | – | – | – |
+| Catalog and ingredients (central) | ✓ | ✓ | – | – | – |
 | Branch price and availability | ✓ | B | B | – | – |
 | View stock | ✓ | B | B | – | – |
 | Create stock operations | ✓ | B | B | – | – |

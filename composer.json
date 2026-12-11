@@ -10,6 +10,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.3",
+        "brick/math": "^1.0",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",

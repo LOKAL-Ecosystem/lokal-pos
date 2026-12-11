@@ -2,6 +2,7 @@ import {
     BookOpen,
     Coffee,
     LayoutDashboard,
+    Package,
     type LucideIcon,
     ShieldCheck,
     Store,
@@ -30,6 +31,12 @@ export const navigation: NavItem[] = [
         label: 'Menu cabang',
         icon: BookOpen,
         permissions: ['catalog.branch_pricing'],
+    },
+    {
+        to: '/stock',
+        label: 'Stok',
+        icon: Package,
+        permissions: ['inventory.view'],
     },
     {
         to: '/branches',

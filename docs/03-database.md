@@ -136,7 +136,9 @@ erDiagram
 Types: purchase, sale, sale_reversal, adjustment, opname, transfer_out, transfer_in, waste, expired, manual_in, manual_out.
 Unique (`reference_type`, `reference_id`, `ingredient_id`, `type`, `branch_id`) blocks double posting.
 
-**units / ingredients**: units are mass, volume or count with a factor to the base unit (g, ml, pcs). Stock is stored in the base unit; kg and l are converted on input.
+**units / ingredients**: units are a fixed list in code (g, kg, ml, l, pcs), not a table. An ingredient is counted in a base unit (g, ml, pcs), which cannot change once it has stock history; kg and l are converted on input.
+
+**stock_entries**: the document behind a manual movement, with the `Idempotency-Key` it was recorded under.
 
 ## 3.9 Main indexes
 

@@ -1,3 +1,9 @@
+/** getRandomValues, unlike randomUUID, also works over plain http. */
+export const idempotencyKey = () =>
+    Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+        byte.toString(16).padStart(2, '0'),
+    ).join('');
+
 export class ApiError extends Error {
     constructor(
         readonly status: number,
@@ -22,8 +28,16 @@ async function refreshCsrfCookie(): Promise<void> {
     await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
 }
 
-function send(method: Method, url: string, body?: unknown): Promise<Response> {
-    const headers: Record<string, string> = { Accept: 'application/json' };
+function send(
+    method: Method,
+    url: string,
+    body?: unknown,
+    extra?: Record<string, string>,
+): Promise<Response> {
+    const headers: Record<string, string> = {
+        Accept: 'application/json',
+        ...extra,
+    };
     const token = readCookie('XSRF-TOKEN');
 
     if (token) {
@@ -49,6 +63,7 @@ export async function api<T>(
     method: Method,
     path: string,
     body?: unknown,
+    headers?: Record<string, string>,
 ): Promise<T> {
     const url = `/api/v1${path}`;
 
@@ -56,12 +71,12 @@ export async function api<T>(
         await refreshCsrfCookie();
     }
 
-    let response = await send(method, url, body);
+    let response = await send(method, url, body, headers);
 
     // An expired CSRF token is recoverable: fetch a new one and retry once.
     if (response.status === 419) {
         await refreshCsrfCookie();
-        response = await send(method, url, body);
+        response = await send(method, url, body, headers);
     }
 
     const payload =

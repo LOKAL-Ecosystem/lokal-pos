@@ -38,10 +38,11 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 | `GET /branches/{b}/catalog` | POS menu: resolved price and availability |
 | `PUT /branches/{b}/catalog/{variant}` | Branch override |
 | `GET /branches/{b}/inventory` | Stock, value, low-stock flags |
+| `PUT /branches/{b}/inventory/{ingredient}` | Minimum stock |
 | `GET /branches/{b}/stock-movements` | Ledger |
 | `POST /branches/{b}/stock-entries` † | Stock in, out, waste, expired |
 | `/branches/{b}/stock-adjustments` + `/{id}/approve`, `/reject` | Adjustments |
-| `/branches/{b}/stock-opnames` + `/{id}/items`, `/submit`, `/approve` | Opname |
+| `/branches/{b}/stock-opnames` + `/{id}/items`, `/submit`, `/approve`, `/cancel` | Opname |
 | `/stock-transfers` + `/{id}/approve`, `/reject`, `/ship` †, `/receive` † | Transfers |
 
 ## 5.4 Sales and operations

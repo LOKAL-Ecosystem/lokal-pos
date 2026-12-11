@@ -9,10 +9,15 @@ use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\Employee;
 use App\Domain\Identity\Models\User;
+use App\Domain\Inventory\Models\Ingredient;
+use App\Domain\Inventory\Models\StockAdjustment;
+use App\Domain\Inventory\Models\StockEntry;
+use App\Domain\Inventory\Models\StockOpname;
 use App\Support\Audit\Audit;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -59,6 +64,13 @@ class AppServiceProvider extends ServiceProvider
      */
     private function scopeRouteBindings(): void
     {
+        // Short names for the documents the stock ledger points at.
+        Relation::morphMap([
+            'stock_entry' => StockEntry::class,
+            'stock_adjustment' => StockAdjustment::class,
+            'stock_opname' => StockOpname::class,
+        ]);
+
         $scoped = [
             'branch' => Branch::class,
             'employee' => Employee::class,
@@ -67,6 +79,7 @@ class AppServiceProvider extends ServiceProvider
             'product' => Product::class,
             'variant' => ProductVariant::class,
             'modifierGroup' => ModifierGroup::class,
+            'ingredient' => Ingredient::class,
         ];
 
         foreach ($scoped as $parameter => $model) {
