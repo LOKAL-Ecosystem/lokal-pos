@@ -2,33 +2,34 @@
 
 namespace App\Providers;
 
+use App\Domain\Identity\Models\Branch;
+use App\Domain\Identity\Models\Employee;
+use App\Domain\Identity\Models\User;
+use App\Support\Audit\Audit;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->scopeRouteBindings();
+        $this->auditAuthentication();
     }
 
-    /**
-     * Configure default behaviors for production-ready applications.
-     */
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
@@ -46,5 +47,37 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Branch isolation: a record outside the caller's scope does not exist
+     * for them, whichever endpoint asks for it.
+     */
+    private function scopeRouteBindings(): void
+    {
+        foreach (['branch' => Branch::class, 'employee' => Employee::class, 'user' => User::class] as $parameter => $model) {
+            Route::bind($parameter, function (string $value) use ($model) {
+                $actor = request()->user();
+                abort_unless($actor instanceof User, 401);
+                abort_unless(ctype_digit($value), 404);
+
+                return $model::query()->visibleTo($actor)->findOrFail((int) $value);
+            });
+        }
+    }
+
+    private function auditAuthentication(): void
+    {
+        Event::listen(function (Login $event): void {
+            if ($event->user instanceof User) {
+                Audit::record('auth.login', $event->user, actor: $event->user);
+            }
+        });
+
+        Event::listen(function (Logout $event): void {
+            if ($event->user instanceof User) {
+                Audit::record('auth.logout', $event->user, actor: $event->user);
+            }
+        });
     }
 }

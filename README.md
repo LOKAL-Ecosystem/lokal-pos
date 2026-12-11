@@ -15,8 +15,12 @@ PHP 8.4+, Composer, Node 22.22+, MySQL 8.
 
 ```bash
 composer setup
-php artisan db:seed   # local only: owner@lokalpos.test / password
+php artisan db:seed   # roles and permissions; locally also owner@lokalpos.test / password
 ```
+
+On a real server, create the business and its owner with `php artisan lokal:install` instead of the local account, and run `php artisan access:sync` after every deployment.
+
+New accounts receive an emailed link to set their password, so production needs working mail settings.
 
 ## Development
 

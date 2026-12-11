@@ -2,25 +2,28 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Domain\Identity\Enums\RoleName;
+use App\Domain\Identity\Models\Organization;
+use App\Domain\Identity\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     public function run(): void
     {
+        $this->call(AccessSeeder::class);
+
         // A known password must never reach a real installation.
         if (! app()->environment('local')) {
             return;
         }
 
-        User::query()->where('email', 'owner@lokalpos.test')->exists()
-            || User::factory()->create([
-                'name' => 'Owner',
-                'email' => 'owner@lokalpos.test',
-            ]);
+        $organization = Organization::query()->first()
+            ?? Organization::query()->create(['name' => 'Lokal Coffee']);
+
+        $owner = User::query()->where('email', 'owner@lokalpos.test')->first()
+            ?? User::factory()->for($organization)->create(['name' => 'Owner', 'email' => 'owner@lokalpos.test']);
+
+        $owner->syncRoles(RoleName::Owner->value);
     }
 }

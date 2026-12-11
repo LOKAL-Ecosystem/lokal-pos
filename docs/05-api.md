@@ -19,10 +19,10 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 | `POST /auth/forgot-password`, `/auth/reset-password` | Recovery |
 | `GET /me` | User, permissions, accessible branches |
 | `PATCH /me`, `PUT /me/password` | Profile |
-| `CRUD /branches` | Branches |
+| `GET, POST, PATCH /branches` | Branches; deactivated, never deleted |
 | `CRUD /employees`, `PUT /employees/{id}/branches` | Employees |
-| `CRUD /users`, `POST /users/{id}/activate`, `/deactivate` | Accounts |
-| `GET /roles`, `PUT /roles/{id}/permissions` | RBAC |
+| `GET, POST, PATCH /users`, `POST /users/{id}/activate`, `/deactivate` | Accounts; created from an employee, password set by emailed link |
+| `GET /roles`, `PUT /roles/{role}/permissions` | RBAC |
 | `GET, PUT /settings` | Business settings |
 | `GET /activity-logs` | Audit trail |
 

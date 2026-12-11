@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Domain\Identity\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 test('a user sees their own profile without secrets', function () {
@@ -8,7 +8,9 @@ test('a user sees their own profile without secrets', function () {
 
     $this->actingAs($user)->getJson('/api/v1/me')
         ->assertOk()
-        ->assertExactJson(['data' => ['id' => $user->id, 'name' => $user->name, 'email' => $user->email]]);
+        ->assertJsonPath('data.email', $user->email)
+        ->assertJsonMissingPath('data.password')
+        ->assertJsonMissingPath('data.remember_token');
 });
 
 test('a user can update their name and email', function () {

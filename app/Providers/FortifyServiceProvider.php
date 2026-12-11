@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
+use App\Domain\Identity\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +34,15 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+
+        // Deactivated accounts get the same answer as a wrong password.
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $user = User::query()->where('email', $request->string(Fortify::username())->value())->first();
+
+            return $user !== null && $user->is_active && Hash::check($request->string('password')->value(), $user->password)
+                ? $user
+                : null;
+        });
 
         // The reset link in the email opens the SPA, not the API.
         ResetPassword::createUrlUsing(fn ($user, string $token): string => rtrim(config()->string('app.frontend_url'), '/')
