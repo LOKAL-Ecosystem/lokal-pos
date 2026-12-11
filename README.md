@@ -38,3 +38,14 @@ Password reset emails are written to `storage/logs` by default.
 ```bash
 composer ci:check   # frontend build, code style, static analysis, tests
 ```
+
+Browser tests drive the real app against the real API:
+
+```bash
+npm --prefix frontend run test:e2e
+```
+
+They wipe and reseed `pos_test` (set `E2E_DB_DATABASE` for another name ending in `_test` or `_e2e`;
+anything else is refused), so do not run them at the same time as the PHP tests. They use their own
+ports (8765 and 5273), so `composer dev` can keep running. On Windows they use the installed Edge;
+elsewhere run `npx playwright install chromium` in `frontend/` once.
