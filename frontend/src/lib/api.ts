@@ -84,7 +84,8 @@ export async function api<T>(
             ? undefined
             : await response.json().catch(() => undefined);
 
-    if (!response.ok) {
+    // A body cut off or not JSON is a failure, even with a success status.
+    if (!response.ok || (response.status !== 204 && payload === undefined)) {
         throw new ApiError(
             response.status,
             payload?.message ?? 'Server tidak dapat dihubungi.',

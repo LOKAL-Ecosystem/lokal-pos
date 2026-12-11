@@ -5,7 +5,11 @@ export function Toaster() {
     const { toasts, dismiss } = useToastStore();
 
     return (
-        <div className="toast toast-end z-50" aria-live="polite">
+        // Never in the way of a click: forms keep their save button at the bottom.
+        <div
+            className="toast toast-top toast-center pointer-events-none z-50"
+            aria-live="polite"
+        >
             {toasts.map((t) => (
                 <div
                     key={t.id}
@@ -17,7 +21,7 @@ export function Toaster() {
                     </span>
                     <button
                         type="button"
-                        className="btn btn-ghost btn-xs btn-square"
+                        className="btn btn-ghost btn-xs btn-square pointer-events-auto"
                         aria-label="Tutup"
                         onClick={() => dismiss(t.id)}
                     >
