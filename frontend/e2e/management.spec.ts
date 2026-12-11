@@ -69,9 +69,10 @@ test('employees get accounts, and the branch selector filters them', async () =>
         await owner.getByLabel('Email').fill(email);
         await owner.getByLabel('Peran').selectOption(role);
         await owner.getByRole('button', { name: 'Buat akun' }).click();
+        // Hashing the placeholder password is slow when the machine is busy.
         await expect(
             owner.getByRole('button', { name: 'Nonaktifkan akun' }),
-        ).toBeVisible();
+        ).toBeVisible({ timeout: 20_000 });
     }
 
     await owner.goto('/employees');

@@ -49,7 +49,7 @@ class ChangeOpenBill
             ($this->lines)($bill, $cart);
 
             if ($cart->needsPreparation) {
-                $bill->fill(['status' => OrderStatus::Confirmed, 'completed_at' => null])->save();
+                $bill->fill(['status' => OrderStatus::Confirmed, 'preparing_at' => null, 'ready_at' => null, 'completed_at' => null])->save();
             }
 
             ($this->reprice)($bill);

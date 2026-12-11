@@ -51,7 +51,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $payment_key
  * @property string|null $payment_hash
  * @property CarbonImmutable|null $confirmed_at
+ * @property CarbonImmutable|null $preparing_at
+ * @property CarbonImmutable|null $ready_at
  * @property CarbonImmutable|null $completed_at
+ * @property bool $priority
  * @property CarbonImmutable|null $cancelled_at
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $stock_deducted_at
@@ -89,6 +92,9 @@ class Order extends Model
             'tax_on_service' => 'boolean',
             'service_charge_rate' => 'decimal:2',
             'confirmed_at' => 'datetime',
+            'preparing_at' => 'datetime',
+            'ready_at' => 'datetime',
+            'priority' => 'boolean',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'paid_at' => 'datetime',

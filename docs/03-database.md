@@ -125,9 +125,9 @@ erDiagram
 - Amounts: `gross_amount`, `item_discount`, `order_discount`, `service_charge`, `tax_amount`, `rounding`, `total`, `cogs_total`, rate snapshots
 - Markers: `paid_at`, `stock_deducted_at`, `confirmed_at`, `ready_at`, `completed_at`, `cancelled_at`
 - Duplicate protection: `idempotency_key` and `request_hash`; `payment_key` and `payment_hash` for an open bill paid later
-- Built so far (step 3b): statuses confirmed and completed, payment unpaid and paid. Tables, customers, kitchen fields and the other states arrive with their steps
+- Kitchen: `preparing_at`, `ready_at`, `priority` (rush flag). Customers arrive with their step
 
-**order_items**: snapshots `product_name`, `variant_name`, `category_name`, `unit_price`, `unit_cost`; plus `quantity`, `discount`, `allocated_order_discount`, `line_total`, `notes`, `kitchen_status`.
+**order_items**: snapshots `product_name`, `variant_name`, `category_name`, `unit_price`, `unit_cost`; plus `quantity`, `discount`, `allocated_order_discount`, `line_total`, `notes`, `needs_preparation` (copied from the product when sold; the kitchen shows only these lines).
 
 **payments**: `order_id`, `cash_register_session_id`, `user_id`, `method` (cash, qris, bank_transfer, card, ewallet), `amount`, `tendered`, `change_amount`, `reference`, `status` (confirmed; pending, failed and voided later), `paid_at`. Gateway columns (`provider`, `provider_reference`) arrive with the gateway.
 

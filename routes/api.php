@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\DiningTableController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\IngredientController;
 use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\KitchenController;
 use App\Http\Controllers\Api\V1\ModifierGroupController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PasswordController;
@@ -85,6 +86,9 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('orders/{order}/items', [OrderController::class, 'addItems'])->name('orders.items.store');
         Route::post('orders/{order}/items/{item}/remove', [OrderController::class, 'removeItem'])->whereNumber('item')->name('orders.items.remove');
         Route::post('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+        Route::get('kitchen/orders', [KitchenController::class, 'index'])->name('kitchen.index');
+        Route::patch('kitchen/orders/{order}/status', [KitchenController::class, 'status'])->name('kitchen.status');
+        Route::patch('kitchen/orders/{order}/priority', [KitchenController::class, 'priority'])->name('kitchen.priority');
         Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
         Route::post('orders/{order}/refunds', [RefundController::class, 'store'])->name('orders.refunds.store');
         Route::get('refunds', [RefundController::class, 'index'])->name('refunds.index');

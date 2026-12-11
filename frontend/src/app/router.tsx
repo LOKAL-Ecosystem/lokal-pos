@@ -5,6 +5,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
+import { KitchenLayout } from '@/layouts/KitchenLayout';
 import { PosLayout } from '@/layouts/PosLayout';
 import { GuestOnly, RequireUser } from './guards';
 
@@ -71,6 +72,17 @@ export const router = createBrowserRouter([
                         path: '/pos/tables',
                         element: page(
                             () => import('@/features/pos/TablesPage'),
+                        ),
+                    },
+                ],
+            },
+            {
+                element: <KitchenLayout />,
+                children: [
+                    {
+                        path: '/kitchen',
+                        element: page(
+                            () => import('@/features/kitchen/KitchenPage'),
                         ),
                     },
                 ],

@@ -26,6 +26,7 @@ enum Permission: string
     case SalesManage = 'sales.manage';
     case SalesReverse = 'sales.reverse';
     case ReportsView = 'reports.view';
+    case KitchenOperate = 'kitchen.operate';
     case RolesManage = 'roles.manage';
     case SettingsManage = 'settings.manage';
 
@@ -50,6 +51,7 @@ enum Permission: string
             self::SalesManage => 'Mengelola meja dan mengurangi pesanan terbuka',
             self::SalesReverse => 'Menyetujui void dan refund',
             self::ReportsView => 'Melihat laporan penjualan',
+            self::KitchenOperate => 'Memakai layar dapur',
             self::RolesManage => 'Mengatur peran dan izin',
             self::SettingsManage => 'Mengubah pengaturan bisnis',
         };
@@ -73,6 +75,7 @@ enum Permission: string
             self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage, self::SalesDiscount, self::SalesManage,
             self::SalesReverse, self::ReportsView => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
             self::CashOperate, self::SalesOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
+            self::KitchenOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier, RoleName::Barista],
         };
     }
 }

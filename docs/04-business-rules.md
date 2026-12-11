@@ -55,6 +55,9 @@ draft → confirmed → preparing → ready → completed
 - Pay-first (default): payment confirms the order and sends it to the kitchen.
 - Open bill (branch setting): dine-in orders may be confirmed unpaid and paid later.
 - Orders with no kitchen items complete automatically.
+- **Kitchen steps** (all branch staff, `kitchen.operate`): `confirmed → preparing → ready → completed`, one step forward or one step back to fix a slip. The queue lists orders that have at least one item marked as needing preparation (copied from the product when sold), unpaid open bills included, oldest first with rush orders on top. Completing means handed to the customer, whether or not it is paid.
+- A screen states the status it saw; if a colleague already moved the order the request is refused (409), and asking for the state the order is already in changes nothing. Adding items to an order that is further along sends it back to `confirmed`. Cancelling or voiding removes it from the queue.
+- Screens read the queue every 5 seconds while visible (no WebSocket yet) and measure waiting time on the server's clock.
 
 ## 4.4 Payment and stock deduction
 

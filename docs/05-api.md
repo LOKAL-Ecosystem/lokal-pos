@@ -65,11 +65,12 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 | `POST /branches/{b}/orders/{id}/refunds` † | Void or refund (`type`); performed at once by `sales.reverse`, otherwise a request |
 | `GET /branches/{b}/refunds`, `POST /branches/{b}/refunds/{id}/approve`, `/reject` | Pending requests and the decision on them |
 | `POST /branches/{b}/orders/{id}/receipt` | Receipt data; each call is one print and is logged |
-| `GET /branches/{b}/kitchen/orders`, `PATCH /{id}/status` | Kitchen |
+| `GET /branches/{b}/kitchen/orders` | Queue, with the server time (`now`) |
+| `PATCH /branches/{b}/kitchen/orders/{id}/status` (`from`, `status`), `/priority` | Move an order one step; mark it as a rush |
 
 Order body: `uuid`, `type`, `items[{variant_id, quantity, modifier_ids, discount{type,value}, notes}]`, `discount`, `customer_name`, `notes`, `expected_total`, `payments[{method, amount, tendered, reference}]` (cash has no `amount`: it settles the rest). A repeated order answers 200 with the first result.
 
-Broadcast channel `private-branch.{b}.orders`: `OrderConfirmed`, `OrderStatusChanged`, `OrderCancelled`.
+Planned, not built (the kitchen polls instead): broadcast channel `private-branch.{b}.orders`: `OrderConfirmed`, `OrderStatusChanged`, `OrderCancelled`.
 
 ## 5.5 Purchasing, finance, people, reports
 

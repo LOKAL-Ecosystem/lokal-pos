@@ -35,6 +35,7 @@ class SaveLines
             'line_total' => (string) $amounts['total']->toScale(2),
             'unit_cost' => (string) $line->baseCost->toScale(6),
             'notes' => $line->notes,
+            'needs_preparation' => $line->variant->product->needs_preparation,
         ]);
 
         foreach ($line->modifiers as $chosen) {

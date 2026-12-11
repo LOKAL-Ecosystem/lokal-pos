@@ -26,7 +26,10 @@ Done when: every balance equals the sum of its ledger movements.
 Done when: concurrent and repeated checkout tests show no double payment or deduction.
 
 ## Phase 4: Operations
-Kitchen display with real-time updates; stock transfers; suppliers and purchasing; shift scheduling and attendance.
+- **4a** (done) Kitchen display: queue, steps, rush flag, waiting timers. Polls every 5 seconds; WebSocket broadcast can replace it later without changing the screen.
+- **4b** Stock transfers between branches.
+- **4c** Suppliers and purchasing.
+- **4d** Shift scheduling and attendance.
 
 ## Phase 5: Finance
 Expenses with approval and attachments, other income, cash flow, COGS, profit and loss, full dashboard.

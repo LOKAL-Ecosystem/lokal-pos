@@ -1,5 +1,6 @@
 import {
     BookOpen,
+    ChefHat,
     Coffee,
     LayoutDashboard,
     Package,
@@ -27,6 +28,12 @@ export const navigation: NavItem[] = [
         label: 'Kasir',
         icon: ShoppingCart,
         permissions: ['sales.operate'],
+    },
+    {
+        to: '/kitchen',
+        label: 'Dapur',
+        icon: ChefHat,
+        permissions: ['kitchen.operate'],
     },
     {
         to: '/cash',

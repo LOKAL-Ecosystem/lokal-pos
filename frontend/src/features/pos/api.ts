@@ -67,7 +67,7 @@ export type Order = {
     receipt_number: string | null;
     type: OrderType;
     table: string | null;
-    status: 'confirmed' | 'completed' | 'cancelled';
+    status: 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
     payment_status: PaymentStatus;
     can_void: boolean;
     refunds: Reversal[];

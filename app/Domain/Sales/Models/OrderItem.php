@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $line_total
  * @property string $unit_cost
  * @property string|null $notes
+ * @property bool $needs_preparation
  * @property-read Collection<int, OrderItemModifier> $modifiers
  * @property-read Collection<int, OrderItemConsumption> $consumptions
  */
@@ -37,6 +38,7 @@ class OrderItem extends Model
     {
         return [
             'quantity' => 'integer',
+            'needs_preparation' => 'boolean',
             'unit_price' => 'decimal:2',
             'gross_amount' => 'decimal:2',
             'discount' => 'decimal:2',
