@@ -34,7 +34,7 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 ## Phase 5: Finance
 - **5a** (done) Expenses: categories, recording, approval with a manager limit, receipt attachments.
 - **5b** (done) Other income and the cash flow report.
-- **5c** COGS, inventory losses and the profit and loss report.
+- **5c** (done) COGS, inventory losses and the profit and loss report.
 - **5d** Full dashboard with charts.
 
 ## Phase 6: Advanced

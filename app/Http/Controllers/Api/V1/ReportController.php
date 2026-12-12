@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
+use App\Domain\Identity\Models\User;
 use App\Domain\Reporting\CashFlow;
+use App\Domain\Reporting\ProfitLoss;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,6 +17,25 @@ class ReportController extends Controller
     private const MAX_DAYS = 366;
 
     public function cashFlow(Request $request, CashFlow $cashFlow): JsonResponse
+    {
+        [$actor, $from, $to, $branches] = $this->scope($request);
+
+        return response()->json(['data' => ['date_from' => $from, 'date_to' => $to, ...$cashFlow($branches, $from, $to, $actor->organization->timezone)]]);
+    }
+
+    public function profitLoss(Request $request, ProfitLoss $profitLoss): JsonResponse
+    {
+        [$actor, $from, $to, $branches] = $this->scope($request);
+
+        return response()->json(['data' => ['date_from' => $from, 'date_to' => $to, ...$profitLoss($branches, $from, $to, $actor->organization->timezone)]]);
+    }
+
+    /**
+     * The caller, the range asked for and the branches they may see in it.
+     *
+     * @return array{0: User, 1: string, 2: string, 3: list<int>}
+     */
+    private function scope(Request $request): array
     {
         Gate::authorize(Permission::ReportsView->value);
         $actor = $this->actor($request);
@@ -39,6 +60,6 @@ class ReportController extends Controller
             ->when($asked !== [], fn ($query) => $query->whereKey($asked))
             ->pluck('id')->map(fn ($id): int => (int) $id)->all());
 
-        return response()->json(['data' => ['date_from' => $from, 'date_to' => $to, ...$cashFlow($branches, $from, $to, $zone)]]);
+        return [$actor, $from, $to, $branches];
     }
 }

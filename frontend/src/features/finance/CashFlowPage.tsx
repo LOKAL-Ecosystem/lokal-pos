@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { DataTable } from '@/components/data/DataTable';
-import { Field } from '@/components/form/Field';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
 import { methodNames } from '@/features/pos/api';
@@ -9,73 +8,18 @@ import { rupiah } from '@/lib/money';
 import { useSelectedBranch } from '@/stores/branch';
 import { type CashFlow, useCashFlow } from './api';
 import { FinanceTabs } from './FinanceLayout';
-
-/** Calendar date where the cafés are, whatever the device is set to. */
-const dateIn = (daysAgo: number) =>
-    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(
-        Date.now() - daysAgo * 86_400_000,
-    );
-
-const ranges = [
-    ['Hari ini', 0, 0],
-    ['7 hari', 6, 0],
-    ['30 hari', 29, 0],
-] as const;
+import { defaultRange, RangeFilter } from './RangeFilter';
 
 export default function CashFlowPage() {
     const branch = useSelectedBranch();
-    const [range, setRange] = useState(() => ({
-        from: dateIn(6),
-        to: dateIn(0),
-    }));
-    const valid = range.from !== '' && range.to >= range.from;
+    const [range, setRange] = useState(defaultRange);
     const query = useCashFlow(branch?.id ?? null, range);
 
     return (
         <>
             <PageHeader title="Keuangan" />
             <FinanceTabs />
-            <div className="mb-6 flex flex-wrap items-end gap-3">
-                <div className="join" role="group" aria-label="Rentang cepat">
-                    {ranges.map(([label, from, to]) => {
-                        const active =
-                            range.from === dateIn(from) &&
-                            range.to === dateIn(to);
-
-                        return (
-                            <button
-                                key={label}
-                                type="button"
-                                aria-pressed={active}
-                                className={`btn join-item ${active ? 'btn-primary' : ''}`}
-                                onClick={() =>
-                                    setRange({
-                                        from: dateIn(from),
-                                        to: dateIn(to),
-                                    })
-                                }
-                            >
-                                {label}
-                            </button>
-                        );
-                    })}
-                </div>
-                <Field
-                    label="Dari tanggal"
-                    type="date"
-                    value={range.from}
-                    onChange={(e) =>
-                        setRange({ ...range, from: e.target.value })
-                    }
-                />
-                <Field
-                    label="Sampai tanggal"
-                    type="date"
-                    value={range.to}
-                    error={valid ? undefined : 'Tidak boleh sebelum awal.'}
-                    onChange={(e) => setRange({ ...range, to: e.target.value })}
-                />
-            </div>
+            <RangeFilter range={range} onChange={setRange} />
 
             {query.error ? (
                 <ErrorState

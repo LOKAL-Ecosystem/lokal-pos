@@ -52,8 +52,19 @@ A discount is a percentage or an amount, on a line or on the order. Without the 
   - Out: approved refunds, payments to suppliers, and **approved** expenses. Pending and rejected expenses are not included. Voids are not counted on either side, as the sale itself is left out.
   - Net = in − out.
 - Dates: a sale counts on its order's business date (so it matches the sales figures even when an open bill is paid later), an expense or income on its own date, a refund on its business date, and a supplier payment on the day it was paid in the business's timezone. Ingredient purchases therefore reach the cash flow when they are paid to the supplier, not when goods arrive or are used.
-- It reports what happened to the money, not when the sale was earned: tax and service charge collected are part of the money in. Profit is a different report (5c).
+- It reports what happened to the money, not when the sale was earned: tax and service charge collected are part of the money in. Profit is a different report (4.2b).
 - Cash that moves between the drawer and the bank (cash-in and cash-out of a session) is not in this report.
+
+## 4.2b Profit and loss
+
+The **profit and loss** report (`reports.view`) follows the definitions in 4.2, over the same range, branch and date rules as the cash flow:
+
+- **Net sales** and **service charge** come from the same query as the sales dashboard, so the two cannot disagree.
+- **COGS** = `cogs_total` of paid, non-voided orders (by business date) − `restocked_cost` of approved refunds (by their business date). A voided sale has no cost, as it has no revenue.
+- **Inventory losses**, valued at the unit cost of the movement: waste and expired stock; negative adjustment and opname lines (shortfalls only, a surplus is not booked as a gain); and the quantity lost in transit on a received transfer, charged to the sending branch on the day it was received. Movements count on the day, in the business's timezone, they were posted.
+- **Expenses** are approved ones only, by expense date, listed per category. Ingredient purchases are not here (see above).
+- **Operating profit** = net sales − COGS + service charge + other income − inventory losses − expenses. For more than one branch each gets a line of net sales, gross profit and operating profit.
+- Tax is never in profit. Service charge counts as income, net of what refunds gave back.
 
 ## 4.3 Order lifecycle
 

@@ -228,6 +228,12 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/finance/profit',
+                        element: page(
+                            () => import('@/features/finance/ProfitLossPage'),
+                        ),
+                    },
+                    {
                         path: '/finance/income',
                         element: page(
                             () => import('@/features/finance/IncomePage'),

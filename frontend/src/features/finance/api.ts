@@ -39,6 +39,33 @@ export type CashFlow = {
     branches: { name: string; inflow: string; outflow: string; net: string }[];
 };
 
+export type ProfitLoss = {
+    date_from: string;
+    date_to: string;
+    net_sales: string;
+    cogs: string;
+    gross_profit: string;
+    gross_margin: string | null;
+    service_charge: string;
+    other_income: string;
+    inventory_losses: {
+        waste: string;
+        expired: string;
+        adjustments: string;
+        opname: string;
+        transfers: string;
+        total: string;
+    };
+    expenses: { total: string; categories: { name: string; amount: string }[] };
+    operating_profit: string;
+    branches: {
+        name: string;
+        net_sales: string;
+        gross_profit: string;
+        operating_profit: string;
+    }[];
+};
+
 const branch = (id: number) => `/branches/${id}`;
 
 /** Income feeds the cash flow, so a change refreshes both. */
@@ -112,6 +139,34 @@ export function useCashFlow(
                 await api<{ data: CashFlow }>(
                     'GET',
                     `/reports/cash-flow?${params}`,
+                )
+            ).data;
+        },
+        enabled: range.from !== '' && range.to >= range.from,
+        placeholderData: keepPreviousData,
+    });
+}
+
+export function useProfitLoss(
+    branchId: number | null,
+    range: { from: string; to: string },
+) {
+    return useQuery({
+        queryKey: ['profit-loss', branchId, range],
+        queryFn: async () => {
+            const params = new URLSearchParams({
+                date_from: range.from,
+                date_to: range.to,
+            });
+
+            if (branchId !== null) {
+                params.append('branch_ids[]', String(branchId));
+            }
+
+            return (
+                await api<{ data: ProfitLoss }>(
+                    'GET',
+                    `/reports/profit-loss?${params}`,
                 )
             ).data;
         },

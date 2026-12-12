@@ -9,7 +9,10 @@ export function FinanceTabs() {
     const can = useCan();
     const tabs: [string, string][] = [
         ...(can('reports.view')
-            ? ([['/finance', 'Arus kas']] as [string, string][])
+            ? ([
+                  ['/finance', 'Arus kas'],
+                  ['/finance/profit', 'Laba rugi'],
+              ] as [string, string][])
             : []),
         ...(can('income.manage')
             ? ([['/finance/income', 'Pemasukan lain']] as [string, string][])

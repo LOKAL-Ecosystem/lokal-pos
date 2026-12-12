@@ -113,6 +113,21 @@ test('the cash flow shows the income and the approved spending only', async () =
     );
 });
 
+test('the profit report adds the income and takes off the spending', async () => {
+    await manager.goto('/finance');
+    await manager.getByRole('link', { name: 'Laba rugi' }).click();
+    await sees(manager, 'Laporan laba rugi');
+
+    // No sales yet: 150.000 of income less 40.000 of spending.
+    const summary = manager.getByLabel('Ringkasan laba rugi');
+    await expect(summary).toContainText('110.000');
+    await sees(manager, 'Listrik');
+    await sees(manager, 'Hilang di perjalanan transfer');
+    await expect(cashier.getByRole('link', { name: 'Keuangan' })).toHaveCount(
+        0,
+    );
+});
+
 test('income can be changed and withdrawn', async () => {
     await manager.goto('/finance/income');
     await row(manager, 'Sewa tempat bazar')
@@ -138,7 +153,7 @@ test('income can be changed and withdrawn', async () => {
 test('finance screens fit a phone', async () => {
     await manager.setViewportSize(phone);
 
-    for (const path of ['/finance', '/finance/income']) {
+    for (const path of ['/finance', '/finance/profit', '/finance/income']) {
         await manager.goto(path);
         await expectNoSidewaysScroll(manager);
     }
