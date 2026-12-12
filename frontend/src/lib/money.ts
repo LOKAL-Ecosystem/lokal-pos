@@ -14,3 +14,11 @@ export const toInput = (amount: string | null | undefined) =>
 
 export const amountPattern = /^\d+(\.\d{1,2})?$/;
 export const amountMessage = 'Isi angka tanpa pemisah ribuan, mis. 22000.';
+
+const compact = new Intl.NumberFormat('id-ID', {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+});
+
+/** For axis ticks, where room is short: 1,2 jt. */
+export const compactNumber = (amount: number) => compact.format(amount);

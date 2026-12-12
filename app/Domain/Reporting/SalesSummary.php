@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 class SalesSummary
 {
     /** Tax that sits inside the item prices of a tax-inclusive order. */
-    private const ITEM_TAX = 'CASE WHEN tax_inclusive = 1 THEN COALESCE(ROUND(tax_amount * (gross_amount - item_discount - order_discount)
+    public const ITEM_TAX = 'CASE WHEN tax_inclusive = 1 THEN COALESCE(ROUND(tax_amount * (gross_amount - item_discount - order_discount)
         / NULLIF(gross_amount - item_discount - order_discount + IF(tax_on_service = 1, service_charge, 0), 0)), 0) ELSE 0 END';
 
     /**

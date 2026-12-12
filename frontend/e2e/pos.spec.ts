@@ -286,6 +286,31 @@ test('the dashboard shows what is left of the day', async () => {
     await expect(summary).toContainText(/Rp\s?62\.000/);
     await expect(summary).toContainText(/Rp\s?68\.200/);
     await expectNoSidewaysScroll(manager);
+
+    // The hours chart marks the sales' hour, and every chart can be read as a table.
+    await sees(manager, 'Jam ramai');
+    const hours = manager.getByRole('region', { name: 'Jam ramai' });
+    await expect(
+        hours.getByRole('img', { name: /transaksi/ }).first(),
+    ).toBeVisible();
+    await hours.getByRole('button', { name: 'Tabel' }).click();
+    await expect(hours.getByRole('row').nth(1)).toContainText('Rp');
+    const methods = manager.getByRole('region', { name: 'Metode pembayaran' });
+    await expect(methods.getByRole('list')).toContainText(/Rp\s?\d/);
+
+    // Over a week the daily trend appears, and the pointer reads a day off it.
+    await button(manager, '7 hari').click();
+    const trend = manager.getByRole('region', {
+        name: 'Penjualan bersih per hari',
+    });
+    await expect(trend).toBeVisible();
+    await expect(trend).toContainText('Periode sebelumnya');
+    const plot = trend.getByRole('img', { name: 'Penjualan bersih per hari' });
+    const box = (await plot.boundingBox())!;
+    await manager.mouse.move(box.x + box.width - 20, box.y + box.height / 2);
+    await expect(trend.getByRole('status')).toContainText(/Rp\s?\d/);
+    await expectNoSidewaysScroll(manager);
+
     await button(manager, 'Kemarin').click();
     await sees(manager, 'Belum ada pembayaran');
 

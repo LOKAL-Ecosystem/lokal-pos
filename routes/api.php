@@ -163,6 +163,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 
     Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+    Route::get('dashboard/sales-trend', [DashboardController::class, 'salesTrend'])->name('dashboard.sales-trend');
+    Route::get('dashboard/peak-hours', [DashboardController::class, 'peakHours'])->name('dashboard.peak-hours');
 
     Route::get('reports/cash-flow', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
     Route::get('reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');

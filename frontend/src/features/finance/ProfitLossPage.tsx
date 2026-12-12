@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { DataTable } from '@/components/data/DataTable';
+import { defaultRange, RangeFilter } from '@/components/data/RangeFilter';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
 import { rupiah } from '@/lib/money';
 import { useSelectedBranch } from '@/stores/branch';
 import { type ProfitLoss, useProfitLoss } from './api';
 import { FinanceTabs } from './FinanceLayout';
-import { defaultRange, RangeFilter } from './RangeFilter';
 
 export default function ProfitLossPage() {
     const branch = useSelectedBranch();

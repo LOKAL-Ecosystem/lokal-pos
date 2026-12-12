@@ -11,6 +11,23 @@ const day = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' });
 export const dayLabel = (isoDay: string) =>
     day.format(new Date(`${isoDay}T12:00:00`));
 
+const short = new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+});
+
+/** "2026-12-14" as 14 Des, for a chart axis. */
+export const shortDay = (isoDay: string) =>
+    short.format(new Date(`${isoDay}T12:00:00`));
+
+/** The day before or after, as "2026-12-14". */
+export function addDays(isoDay: string, days: number): string {
+    const date = new Date(`${isoDay}T12:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+
+    return date.toISOString().slice(0, 10);
+}
+
 /** Today as "2026-12-14" in the device's calendar. */
 export function today(): string {
     const now = new Date();

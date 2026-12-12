@@ -88,7 +88,10 @@ Planned, not built (the kitchen polls instead): broadcast channel `private-branc
 | `/branches/{b}/attendance` (`GET ?from&to&employee_id`), `/attendance/mine`, `POST /attendance/clock-in`, `/clock-out`, `PUT /attendance/{id}` | Attendance. `mine` is the clock screen (open record plus the next 7 days of shifts); `PUT` is a manager's correction and needs a `reason` |
 | `CRUD /customers`, `GET /customers/{id}/orders`, `/loyalty` | Customers |
 | `GET /dashboard/summary?date_from&date_to&branch_ids[]` | Figures of the day or range (`reports.view`), limited to the caller's branches |
-| `GET /dashboard/sales-trend`, `/peak-hours`, `/top-products`, `/payment-methods`, `/branch-comparison` | Analytics |
+| `GET /dashboard/sales-trend` | Net sales and orders for every day of the range (days with none are present, and the days add up to the summary) |
+| `GET /dashboard/peak-hours` | Paid orders and amount collected for each of the 24 hours, by the business's own clock |
+
+Top products, payment methods and the branch comparison are part of `/dashboard/summary`; one query defines each figure, so they cannot differ from the totals. Both new endpoints take the same `date_from`, `date_to` and `branch_ids[]` as the summary.
 | `GET /reports/{type}` | `sales, transactions, products, categories, branches, inventory, stock-movements, opname, purchasing, expenses, profit-loss, cash-sessions, payments` |
 | `POST /reports/{type}/exports`, `GET /exports/{id}` | Queued PDF/XLSX/CSV |
 | `GET /notifications`, `POST /notifications/{id}/read` | Notifications |

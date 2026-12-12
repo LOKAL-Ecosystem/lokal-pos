@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DataTable } from '@/components/data/DataTable';
+import { defaultRange, RangeFilter } from '@/components/data/RangeFilter';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
 import { methodNames } from '@/features/pos/api';
@@ -8,7 +9,6 @@ import { rupiah } from '@/lib/money';
 import { useSelectedBranch } from '@/stores/branch';
 import { type CashFlow, useCashFlow } from './api';
 import { FinanceTabs } from './FinanceLayout';
-import { defaultRange, RangeFilter } from './RangeFilter';
 
 export default function CashFlowPage() {
     const branch = useSelectedBranch();

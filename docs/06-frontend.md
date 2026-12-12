@@ -1,6 +1,6 @@
 # 6. Frontend Structure
 
-React 19, TypeScript (`strict`), Vite, Tailwind CSS v4, DaisyUI v5, React Router, TanStack Query, Zustand, React Hook Form, Zod, Recharts, Lucide.
+React 19, TypeScript (`strict`), Vite, Tailwind CSS v4, DaisyUI v5, React Router, TanStack Query, Zustand, React Hook Form, Zod, Lucide (charts are hand-drawn SVG).
 
 ## 6.1 Folders
 
@@ -39,7 +39,7 @@ frontend/src/
 | base-content | `#292524` |
 | success / warning / error | green / amber / red |
 
-Terracotta with white text has low contrast, so use it with charcoal text or as a non-text accent. Chart colors get their own validated palette.
+Terracotta with white text has low contrast, so use it with charcoal text or as a non-text accent. Chart colors get their own tokens (`--chart-*` in `theme.css`): the brand brown carries the data, and grid, axes and the comparison line are neutral grays. Charts are drawn as plain SVG in `components/charts/` (no chart library), each inside a `ChartCard` that can switch to a table of the same values; hover, focus and arrow keys show a tooltip, and the line chart is the only one that prints a value on the chart itself (its last point).
 
 ## 6.4 Screens
 

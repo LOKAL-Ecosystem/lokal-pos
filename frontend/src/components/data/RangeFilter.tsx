@@ -16,21 +16,29 @@ export const defaultRange = (): DateRange => ({
 export const isValidRange = (range: DateRange) =>
     range.from !== '' && range.to >= range.from;
 
-const quick = [
+type Quick = readonly (readonly [string, number, number])[];
+
+export const defaultQuick: Quick = [
     ['Hari ini', 0, 0],
     ['7 hari', 6, 0],
     ['30 hari', 29, 0],
-] as const;
+];
 
 export function RangeFilter({
     range,
     onChange,
+    quick = defaultQuick,
+    spaced = true,
 }: {
     range: DateRange;
     onChange: (range: DateRange) => void;
+    quick?: Quick;
+    spaced?: boolean;
 }) {
     return (
-        <div className="mb-6 flex flex-wrap items-end gap-3">
+        <div
+            className={`flex flex-wrap items-end gap-3 ${spaced ? 'mb-6' : ''}`}
+        >
             <div className="join" role="group" aria-label="Rentang cepat">
                 {quick.map(([label, from, to]) => {
                     const active =

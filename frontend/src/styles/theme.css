@@ -91,6 +91,18 @@
         display: block;
         padding: 2mm;
         color: #000;
-        font: 11px/1.4 ui-monospace, 'Courier New', monospace;
+        font:
+            11px/1.4 ui-monospace,
+            'Courier New',
+            monospace;
     }
+}
+
+/* Chart colours: the brand brown carries the data, everything else recedes. */
+:root {
+    --chart-1: #6f4e37;
+    --chart-muted: #8a8179;
+    --chart-ink: #57534e;
+    --chart-grid: #e7e0d5;
+    --chart-axis: #c9bfb1;
 }
