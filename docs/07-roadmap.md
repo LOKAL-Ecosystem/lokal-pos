@@ -48,7 +48,7 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 Authorization sweep over all endpoints, load testing, query tuning, API documentation, deployment and backup guide, PRD and technical specification finalized from these documents.
 
 - **7a** Authorization sweep and query tuning. **Done.** See section 4.9 of the business rules.
-- **7b** Load test and API documentation.
+- **7b** Load test and API documentation. **Done.** See section 4.9 of the business rules and the README.
 - **7c** Deployment and backup guide, final PRD and technical specification.
 
 ## Changes from the suggested roadmap

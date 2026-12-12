@@ -50,6 +50,28 @@ With Laravel Herd, copy `frontend/.env.example` to `frontend/.env.local`, set `V
 
 Password reset emails are written to `storage/logs` by default.
 
+## API reference
+
+`docs/openapi.json` describes every route (OpenAPI 3.1), built from the route table and the Form Requests. While developing, http://localhost:8000/docs/api (your Laravel URL) shows it as a page; it returns 404 in production. After adding or changing a route or its validation rules:
+
+```bash
+php artisan api:docs          # rewrite docs/openapi.json
+php artisan api:docs --check  # fail if it is out of date (a test does this too)
+```
+
+## Load test and integrity check
+
+`scripts/loadtest.mjs` signs in as the demo cashiers and managers and keeps them selling and reading reports against several PHP workers. Before the run it sends one order ten times at once, and ten different payments at one bill, and checks that exactly one order and one payment result. It needs Node 20+ and the demo data, and it writes sales, so it refuses the `pos` database:
+
+```bash
+DB_DATABASE=pos_test node scripts/loadtest.mjs --spawn=4 --duration=45 --cashiers-per-branch=6
+DB_DATABASE=pos_test php artisan integrity:check
+```
+
+`--urls=http://host:port,...` points it at servers that are already running (use a staging copy, never production data); `--p95-limit=800` makes it fail when a sale or read is slower.
+
+`integrity:check` verifies that every running balance agrees with the ledger behind it: stock against stock movements, loyalty points against the points ledger, and paid orders against their payments. It exits non-zero on any difference, so it also works as a health check after a restore or a bad deploy.
+
 ## Checks
 
 ```bash
