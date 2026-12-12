@@ -36,6 +36,12 @@ class OrderResource extends JsonResource
             'can_void' => $this->payment_status === PaymentStatus::Paid
                 && CashSession::query()->whereKey($this->cash_register_session_id)->whereNull('closed_at')->exists(),
             'customer_name' => $this->customer_name,
+            'customer_id' => $this->customer_id,
+            'loyalty' => [
+                'points_earned' => $this->loyalty_points_earned,
+                'points_redeemed' => $this->loyalty_points_redeemed,
+                'discount' => $this->loyalty_discount,
+            ],
             'notes' => $this->notes,
             'cashier' => $this->cashier->name,
             'gross_amount' => $this->gross_amount,

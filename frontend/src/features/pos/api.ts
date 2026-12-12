@@ -21,6 +21,15 @@ export type Quote = {
     cash_rounding: number;
     allow_open_bill: boolean;
     shortages: string[];
+    loyalty: {
+        customer: { id: number; name: string };
+        level: string;
+        balance: number;
+        points_redeemed: number;
+        discount: string;
+        max_redeemable: number;
+        points_to_earn: number;
+    } | null;
 };
 
 export type PaymentMethod =
@@ -72,6 +81,12 @@ export type Order = {
     can_void: boolean;
     refunds: Reversal[];
     customer_name: string | null;
+    customer_id: number | null;
+    loyalty: {
+        points_earned: number;
+        points_redeemed: number;
+        discount: string;
+    } | null;
     notes: string | null;
     cashier: string;
     gross_amount: string;

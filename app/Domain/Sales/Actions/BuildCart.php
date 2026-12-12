@@ -5,6 +5,9 @@ namespace App\Domain\Sales\Actions;
 use App\Domain\Catalog\Models\Modifier;
 use App\Domain\Catalog\Models\ModifierGroup;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Customers\Actions\LoyaltyLedger;
+use App\Domain\Customers\Models\Customer;
+use App\Domain\Customers\Models\LoyaltyAccount;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
@@ -25,6 +28,8 @@ use Illuminate\Validation\ValidationException;
  */
 class BuildCart
 {
+    public function __construct(private LoyaltyLedger $loyalty) {}
+
     /**
      * @param  array<string, mixed>  $input  validated by CartRequest
      *
@@ -113,13 +118,79 @@ class BuildCart
 
         $this->checkDiscountLimit($branch, $user, $totals['gross'], $totals['item_discount']->plus($totals['order_discount']));
 
+        [$customer, $points, $value] = $this->redemption($user, $input, $totals);
+
+        if ($value->isPositive()) {
+            // Points come off last, and are no business of the cashier's discount limit.
+            $totals = PriceCalculator::calculate(
+                array_map(fn (CartLine $line): array => [
+                    'unit_price' => $line->sellingPrice(),
+                    'quantity' => $line->quantity,
+                    'discount' => $line->discount,
+                ], $lines),
+                $this->discount($input['discount'] ?? null),
+                $serviceRate,
+                $branch->tax_rate,
+                $branch->tax_inclusive,
+                $branch->tax_on_service,
+                pointsOff: (string) $value,
+            );
+        }
+
         return new Cart(
             type: $type,
             lines: $lines,
             totals: $totals,
             serviceRate: $serviceRate,
             needsPreparation: collect($lines)->contains(fn (CartLine $line): bool => $line->variant->product->needs_preparation),
+            customer: $customer,
+            pointsRedeemed: $points,
+            pointsValue: $value,
         );
+    }
+
+    /**
+     * The customer on the sale, and the points they pay with.
+     *
+     * @param  array<string, mixed>  $input
+     * @param  array{gross: BigDecimal, item_discount: BigDecimal, order_discount: BigDecimal}  $totals  before points
+     * @return array{0: Customer|null, 1: int, 2: BigDecimal}
+     */
+    private function redemption(User $user, array $input, array $totals): array
+    {
+        $points = (int) ($input['redeem_points'] ?? 0);
+        $none = BigDecimal::of(0);
+
+        if (($input['customer_id'] ?? null) === null) {
+            if ($points > 0) {
+                throw ValidationException::withMessages(['customer_id' => 'Pilih pelanggan untuk menukar poin.']);
+            }
+
+            return [null, 0, $none];
+        }
+
+        $customer = Customer::query()->visibleTo($user)->where('is_active', true)->find((int) $input['customer_id']);
+
+        if ($customer === null) {
+            throw ValidationException::withMessages(['customer_id' => 'Pelanggan tidak ditemukan atau sudah nonaktif.']);
+        }
+
+        if ($points === 0) {
+            return [$customer, 0, $none];
+        }
+
+        // Read without a lock; settling checks again under the lock.
+        $balance = (int) LoyaltyAccount::query()->where('customer_id', $customer->id)->value('points_balance');
+        $left = $totals['gross']->minus($totals['item_discount'])->minus($totals['order_discount']);
+        $most = $this->loyalty->redeemable($balance, $left);
+
+        if ($points > $most) {
+            throw ValidationException::withMessages(['redeem_points' => $most === 0
+                ? 'Pelanggan belum bisa menukar poin pada tagihan ini.'
+                : "Poin yang bisa ditukar paling banyak {$most}."]);
+        }
+
+        return [$customer, $points, BigDecimal::of($points * LoyaltyLedger::POINT_VALUE)];
     }
 
     /**

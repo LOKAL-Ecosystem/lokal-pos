@@ -67,6 +67,11 @@ class PlaceOrder
                     $this->checkOpenBill($branch, $cart, $input);
                 }
 
+                // The points are spent when the sale is paid, so a bill left open cannot hold them.
+                if ($session === null && $cart->pointsRedeemed > 0) {
+                    throw ValidationException::withMessages(['redeem_points' => 'Poin hanya bisa ditukar saat membayar.']);
+                }
+
                 $order = $this->save($branch, $user, $cart, $input, $key, $hash);
 
                 if ($session === null) {
@@ -135,7 +140,10 @@ class PlaceOrder
             'business_date' => $date->toDateString(),
             'type' => $cart->type,
             'dining_table_id' => $input['dining_table_id'] ?? null,
-            'customer_name' => $input['customer_name'] ?? null,
+            'customer_name' => ($input['customer_name'] ?? null) ?: $cart->customer?->name,
+            'customer_id' => $cart->customer?->id,
+            'loyalty_points_redeemed' => $cart->pointsRedeemed,
+            'loyalty_discount' => $money($cart->pointsValue ?? BigDecimal::of(0)),
             'notes' => $input['notes'] ?? null,
             // Nothing for the kitchen means nothing left to do.
             'status' => $cart->needsPreparation ? OrderStatus::Confirmed : OrderStatus::Completed,

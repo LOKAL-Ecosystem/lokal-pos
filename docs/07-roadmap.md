@@ -38,7 +38,11 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 - **5d** (done) Full dashboard with charts: daily trend against the period before, peak hours, ranked payment methods, products and branches, each readable as a table.
 
 ## Phase 6: Advanced
-Customers and loyalty, payment gateway, notifications, advanced analytics, PDF/XLSX/CSV export.
+- **6a** (done) Customers and loyalty: registration, search, points earned and spent at the till, three levels, manual adjustments.
+- **6b** Export of reports to CSV, XLSX and PDF.
+- **6c** Notifications.
+- **6d** Advanced analytics.
+- **6e** Payment gateway (optional).
 
 ## Phase 7: Hardening and deployment
 Authorization sweep over all endpoints, load testing, query tuning, API documentation, deployment and backup guide, PRD and technical specification finalized from these documents.

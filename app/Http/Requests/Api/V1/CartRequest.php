@@ -28,6 +28,12 @@ class CartRequest extends FormRequest
             // Repeats are caught against the menu: "distinct" would compare across lines.
             'items.*.modifier_ids.*' => ['integer'],
             'items.*.notes' => ['nullable', 'string', 'max:255'],
+            // A member of this business, so that points can be earned and spent.
+            'customer_id' => ['nullable', 'integer', Rule::exists('customers', 'id')
+                ->where('organization_id', $this->user()?->getAttribute('organization_id'))
+                ->where('is_active', true)
+                ->whereNull('deleted_at')],
+            'redeem_points' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             ...$this->discountRules('items.*.discount'),
             ...$this->discountRules('discount'),
         ];

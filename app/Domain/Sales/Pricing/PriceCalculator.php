@@ -23,6 +23,7 @@ class PriceCalculator
      *                                                                                                                        unit_price includes the chosen modifiers
      * @param  array{type: string, value: string}|null  $orderDiscount
      * @param  bool  $clamp  shrink an oversized discount instead of refusing it
+     * @param  string  $pointsOff  rupiah that loyalty points pay for, on top of the order discount
      * @return Totals
      *
      * @throws ValidationException when a discount is larger than what it applies to
@@ -35,6 +36,7 @@ class PriceCalculator
         bool $taxInclusive,
         bool $taxOnService,
         bool $clamp = false,
+        string $pointsOff = '0',
     ): array {
         $zero = BigDecimal::of(0);
         $result = [];
@@ -50,7 +52,9 @@ class PriceCalculator
             $subtotal = $subtotal->plus($lineGross->minus($discount));
         }
 
-        $off = self::discount($orderDiscount, $subtotal, 'discount.value', $clamp);
+        $promo = self::discount($orderDiscount, $subtotal, 'discount.value', $clamp);
+        // Points can only pay for what is left after the promotion.
+        $off = $promo->plus(BigDecimal::min(BigDecimal::of($pointsOff), $subtotal->minus($promo)));
 
         if ($off->isPositive()) {
             // Rounding the running total, not each share, makes the shares add up.

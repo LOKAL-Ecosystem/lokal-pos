@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CashRegisterController;
 use App\Http\Controllers\Api\V1\CashSessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiningTableController;
 use App\Http\Controllers\Api\V1\EmployeeController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Api\V1\IncomeController;
 use App\Http\Controllers\Api\V1\IngredientController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\KitchenController;
+use App\Http\Controllers\Api\V1\MembershipLevelController;
 use App\Http\Controllers\Api\V1\ModifierGroupController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PasswordController;
@@ -166,6 +168,16 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('dashboard/sales-trend', [DashboardController::class, 'salesTrend'])->name('dashboard.sales-trend');
     Route::get('dashboard/peak-hours', [DashboardController::class, 'peakHours'])->name('dashboard.peak-hours');
 
+    Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+    Route::post('customers', [CustomerController::class, 'store'])->name('customers.store');
+    Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+    Route::put('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+    Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
+    Route::get('customers/{customer}/orders', [CustomerController::class, 'orders'])->name('customers.orders');
+    Route::get('customers/{customer}/loyalty', [CustomerController::class, 'loyalty'])->name('customers.loyalty');
+    Route::post('customers/{customer}/loyalty-adjustments', [CustomerController::class, 'adjust'])->name('customers.adjust');
+    Route::get('membership-levels', [MembershipLevelController::class, 'index'])->name('membership-levels.index');
+    Route::put('membership-levels/{level}', [MembershipLevelController::class, 'update'])->name('membership-levels.update');
     Route::get('reports/cash-flow', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
     Route::get('reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
 

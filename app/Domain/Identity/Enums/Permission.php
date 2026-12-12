@@ -33,6 +33,9 @@ enum Permission: string
     case ExpensesManage = 'expenses.manage';
     case ExpensesApprove = 'expenses.approve';
     case IncomeManage = 'income.manage';
+    case CustomersOperate = 'customers.operate';
+    case CustomersManage = 'customers.manage';
+    case LoyaltyManage = 'loyalty.manage';
     case RolesManage = 'roles.manage';
     case SettingsManage = 'settings.manage';
 
@@ -64,6 +67,9 @@ enum Permission: string
             self::ExpensesManage => 'Mencatat pengeluaran',
             self::ExpensesApprove => 'Menyetujui pengeluaran (manajer sampai batas)',
             self::IncomeManage => 'Mencatat pemasukan lain',
+            self::CustomersOperate => 'Mencari dan mendaftarkan pelanggan, memilihnya di kasir',
+            self::CustomersManage => 'Mengubah dan menghapus pelanggan, menyesuaikan poin',
+            self::LoyaltyManage => 'Mengatur nama dan batas tingkat keanggotaan',
             self::RolesManage => 'Mengatur peran dan izin',
             self::SettingsManage => 'Mengubah pengaturan bisnis',
         };
@@ -82,11 +88,11 @@ enum Permission: string
     {
         return match ($this) {
             self::BranchesCreate, self::RolesManage, self::SettingsManage => [RoleName::Owner],
-            self::BranchesUpdate, self::ActivityLogsView, self::CatalogManage => [RoleName::Owner, RoleName::Admin],
+            self::BranchesUpdate, self::ActivityLogsView, self::CatalogManage, self::LoyaltyManage => [RoleName::Owner, RoleName::Admin],
             self::EmployeesView, self::EmployeesManage, self::UsersManage, self::CatalogBranchPricing,
             self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage, self::SalesDiscount, self::SalesManage,
-            self::SalesReverse, self::ReportsView, self::PurchasingManage, self::ShiftsManage, self::ExpensesManage, self::ExpensesApprove, self::IncomeManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
-            self::CashOperate, self::SalesOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
+            self::SalesReverse, self::ReportsView, self::PurchasingManage, self::ShiftsManage, self::ExpensesManage, self::ExpensesApprove, self::IncomeManage, self::CustomersManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
+            self::CashOperate, self::SalesOperate, self::CustomersOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
             self::KitchenOperate, self::AttendanceClock => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier, RoleName::Barista],
         };
     }

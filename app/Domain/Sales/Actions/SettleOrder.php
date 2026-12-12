@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sales\Actions;
 
+use App\Domain\Customers\Actions\LoyaltyLedger;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
 use App\Domain\Inventory\Actions\StockLedger;
@@ -25,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SettleOrder
 {
-    public function __construct(private StockLedger $ledger, private DocumentNumber $numbers) {}
+    public function __construct(private StockLedger $ledger, private DocumentNumber $numbers, private LoyaltyLedger $loyalty) {}
 
     /**
      * @param  list<array{method: string, amount?: mixed, tendered?: mixed, reference?: string|null}>  $payments
@@ -62,6 +63,7 @@ class SettleOrder
 
         $order->cogs_total = (string) $this->deductStock($order, $branch, $user, $served)->toScale(2, RoundingMode::HalfUp);
         $order->stock_deducted_at = now();
+        $this->loyalty->settle($order, $user);
         $order->save();
 
         Audit::record('order.paid', $order, [], [

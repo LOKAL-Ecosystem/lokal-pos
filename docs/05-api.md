@@ -86,7 +86,11 @@ Planned, not built (the kitchen polls instead): broadcast channel `private-branc
 | `GET /reports/profit-loss?date_from&date_to&branch_ids[]` | Profit and loss: net sales, COGS, gross profit and margin, service charge, other income, inventory losses by kind, approved expenses by category, operating profit, and a line per branch when more than one. Same range and branch rules as the cash flow |
 | `/branches/{b}/shifts` (`GET ?from&to`, `POST`, `PUT /{id}`, `DELETE /{id}`), `/shifts/staff` | Shift plan. Times are the branch's wall clock (`date`, `start_time`, `end_time`; an end earlier than the start runs past midnight). Managers see everyone; other staff see only their own |
 | `/branches/{b}/attendance` (`GET ?from&to&employee_id`), `/attendance/mine`, `POST /attendance/clock-in`, `/clock-out`, `PUT /attendance/{id}` | Attendance. `mine` is the clock screen (open record plus the next 7 days of shifts); `PUT` is a manager's correction and needs a `reason` |
-| `CRUD /customers`, `GET /customers/{id}/orders`, `/loyalty` | Customers |
+| `CRUD /customers` (`?search`, `?inactive=1` for managers), `GET /customers/{id}/orders`, `GET /customers/{id}/loyalty` | Customers. Search matches a name, or a phone number when digits are given. Orders and point history need `customers.manage` |
+| `POST /customers/{id}/loyalty-adjustments` | Add or take points: `points` (not zero), `reason`, and an `Idempotency-Key` header. Needs `customers.manage` |
+| `GET /membership-levels`, `PUT /membership-levels/{id}` | The levels and the point rules; changing a level needs `loyalty.manage` |
+
+The order body and the quote also take `customer_id` and `redeem_points`. The quote answers with a `loyalty` block (balance, level, `max_redeemable`, `points_to_earn`, the points and discount applied) when a customer is attached.
 | `GET /dashboard/summary?date_from&date_to&branch_ids[]` | Figures of the day or range (`reports.view`), limited to the caller's branches |
 | `GET /dashboard/sales-trend` | Net sales and orders for every day of the range (days with none are present, and the days add up to the summary) |
 | `GET /dashboard/peak-hours` | Paid orders and amount collected for each of the 24 hours, by the business's own clock |

@@ -20,6 +20,7 @@ import { type CartLine, lineBody, useCart } from './cart';
 import { CartLines, OrderDetails, OrderExtras } from './CartPanel';
 import { usable } from './DiscountInput';
 import { ItemForm, type MenuProduct } from './ItemDialog';
+import { LoyaltyPanel } from './LoyaltyPanel';
 import { PaidDialog } from './PaidDialog';
 import { PaymentForm } from './PaymentForm';
 import { PosGate } from './PosGate';
@@ -70,6 +71,8 @@ function Sell({
     const [paying, setPaying] = useState(false);
     const [paid, setPaid] = useState<Order | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
+    // Points to spend on this payment; only ever sent while paying.
+    const [redeem, setRedeem] = useState(0);
 
     const place = usePlaceOrder(branchId);
     const addItems = useAddItems(branchId, billId ?? 0);
@@ -77,9 +80,17 @@ function Sell({
 
     const type = adding ? bill.data?.type : cart.type;
     const discount = adding ? null : usable(cart.discount);
+    const customerId = adding ? null : (cart.customer?.id ?? null);
+    const points = paying && customerId ? redeem : 0;
     const quoteBody =
         cart.lines.length > 0 && type
-            ? { type, items: lineBody(cart.lines), discount }
+            ? {
+                  type,
+                  items: lineBody(cart.lines),
+                  discount,
+                  customer_id: customerId,
+                  redeem_points: points,
+              }
             : null;
     const quote = useQuote(branchId, quoteBody);
     // The last figures stay on screen while new ones load, so nothing jumps;
@@ -91,7 +102,9 @@ function Sell({
         uuid: cart.uuid,
         type: cart.type,
         dining_table_id: cart.type === 'dine_in' ? cart.tableId : null,
-        customer_name: cart.customerName.trim() || null,
+        customer_name: cart.customer ? null : cart.customerName.trim() || null,
+        customer_id: cart.customer?.id ?? null,
+        redeem_points: points,
         notes: cart.notes.trim() || null,
         items: lineBody(cart.lines),
         discount,
@@ -108,6 +121,7 @@ function Sell({
                 body: body(payments),
             });
             setPaying(false);
+            setRedeem(0);
             setSheet(false);
             actions.clear();
             setPaid(order);
@@ -392,10 +406,21 @@ function Sell({
             <Dialog
                 open={paying}
                 title="Pembayaran"
-                onClose={() => setPaying(false)}
+                onClose={() => {
+                    setPaying(false);
+                    setRedeem(0);
+                }}
             >
+                {shown?.loyalty && (
+                    <LoyaltyPanel
+                        loyalty={shown.loyalty}
+                        redeem={redeem}
+                        onRedeem={setRedeem}
+                    />
+                )}
                 {totals && (
                     <PaymentForm
+                        key={totals.total}
                         total={totals.total}
                         rounding={totals.cash_rounding}
                         pending={place.isPending}

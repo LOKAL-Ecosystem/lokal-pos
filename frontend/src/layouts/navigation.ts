@@ -4,6 +4,7 @@ import {
     Coffee,
     LayoutDashboard,
     CalendarClock,
+    Contact,
     Landmark,
     Package,
     Receipt,
@@ -44,6 +45,12 @@ export const navigation: NavItem[] = [
         label: 'Kas',
         icon: Wallet,
         permissions: ['cash.operate'],
+    },
+    {
+        to: '/customers',
+        label: 'Pelanggan',
+        icon: Contact,
+        permissions: ['customers.operate'],
     },
     {
         to: '/products',

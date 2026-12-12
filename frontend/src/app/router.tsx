@@ -20,9 +20,7 @@ const branchForm = () => import('@/features/branches/BranchFormPage');
 const employeeForm = () => import('@/features/employees/EmployeeFormPage');
 const BranchForm = page(branchForm);
 const StockForm = page(() => import('@/features/inventory/StockFormPage'));
-const ProductForm = page(
-    () => import('@/features/catalog/ProductFormPage'),
-);
+const ProductForm = page(() => import('@/features/catalog/ProductFormPage'));
 const GroupForm = page(
     () => import('@/features/catalog/ModifierGroupFormPage'),
 );
@@ -46,21 +44,15 @@ export const router = createBrowserRouter([
                 children: [
                     {
                         path: '/pos',
-                        element: page(
-                            () => import('@/features/pos/SellPage'),
-                        ),
+                        element: page(() => import('@/features/pos/SellPage')),
                     },
                     {
                         path: '/pos/bills',
-                        element: page(
-                            () => import('@/features/pos/BillsPage'),
-                        ),
+                        element: page(() => import('@/features/pos/BillsPage')),
                     },
                     {
                         path: '/pos/bills/:id',
-                        element: page(
-                            () => import('@/features/pos/BillPage'),
-                        ),
+                        element: page(() => import('@/features/pos/BillPage')),
                     },
                     {
                         path: '/pos/receipts',
@@ -108,16 +100,15 @@ export const router = createBrowserRouter([
                     {
                         path: '/modifiers',
                         element: page(
-                            () => import('@/features/catalog/ModifierGroupsPage'),
+                            () =>
+                                import('@/features/catalog/ModifierGroupsPage'),
                         ),
                     },
                     { path: '/modifiers/new', element: GroupForm },
                     { path: '/modifiers/:id', element: GroupForm },
                     {
                         path: '/cash',
-                        element: page(
-                            () => import('@/features/cash/CashPage'),
-                        ),
+                        element: page(() => import('@/features/cash/CashPage')),
                     },
                     {
                         path: '/cash/sessions',
@@ -146,13 +137,15 @@ export const router = createBrowserRouter([
                     {
                         path: '/purchasing',
                         element: page(
-                            () => import('@/features/purchasing/PurchaseOrdersPage'),
+                            () =>
+                                import('@/features/purchasing/PurchaseOrdersPage'),
                         ),
                     },
                     {
                         path: '/purchasing/new',
                         element: page(
-                            () => import('@/features/purchasing/PurchaseFormPage'),
+                            () =>
+                                import('@/features/purchasing/PurchaseFormPage'),
                         ),
                     },
                     {
@@ -164,13 +157,15 @@ export const router = createBrowserRouter([
                     {
                         path: '/purchasing/:id',
                         element: page(
-                            () => import('@/features/purchasing/PurchaseDetailPage'),
+                            () =>
+                                import('@/features/purchasing/PurchaseDetailPage'),
                         ),
                     },
                     {
                         path: '/purchasing/:id/edit',
                         element: page(
-                            () => import('@/features/purchasing/PurchaseFormPage'),
+                            () =>
+                                import('@/features/purchasing/PurchaseFormPage'),
                         ),
                     },
                     {
@@ -212,13 +207,33 @@ export const router = createBrowserRouter([
                     {
                         path: '/expenses/:id',
                         element: page(
-                            () => import('@/features/expenses/ExpenseDetailPage'),
+                            () =>
+                                import('@/features/expenses/ExpenseDetailPage'),
                         ),
                     },
                     {
                         path: '/expenses/:id/edit',
                         element: page(
                             () => import('@/features/expenses/ExpenseFormPage'),
+                        ),
+                    },
+                    {
+                        path: '/customers',
+                        element: page(
+                            () => import('@/features/customers/CustomersPage'),
+                        ),
+                    },
+                    {
+                        path: '/customers/levels',
+                        element: page(
+                            () => import('@/features/customers/LevelsPage'),
+                        ),
+                    },
+                    {
+                        path: '/customers/:id',
+                        element: page(
+                            () =>
+                                import('@/features/customers/CustomerDetailPage'),
                         ),
                     },
                     {
@@ -261,19 +276,22 @@ export const router = createBrowserRouter([
                     {
                         path: '/stock/transfers/new',
                         element: page(
-                            () => import('@/features/inventory/TransferFormPage'),
+                            () =>
+                                import('@/features/inventory/TransferFormPage'),
                         ),
                     },
                     {
                         path: '/stock/transfers/:id',
                         element: page(
-                            () => import('@/features/inventory/TransferDetailPage'),
+                            () =>
+                                import('@/features/inventory/TransferDetailPage'),
                         ),
                     },
                     {
                         path: '/stock/adjustments',
                         element: page(
-                            () => import('@/features/inventory/AdjustmentsPage'),
+                            () =>
+                                import('@/features/inventory/AdjustmentsPage'),
                         ),
                     },
                     {
@@ -283,7 +301,8 @@ export const router = createBrowserRouter([
                     {
                         path: '/stock/adjustments/:id',
                         element: page(
-                            () => import('@/features/inventory/AdjustmentDetailPage'),
+                            () =>
+                                import('@/features/inventory/AdjustmentDetailPage'),
                         ),
                     },
                     {
@@ -295,25 +314,29 @@ export const router = createBrowserRouter([
                     {
                         path: '/stock/opnames/:id',
                         element: page(
-                            () => import('@/features/inventory/OpnameDetailPage'),
+                            () =>
+                                import('@/features/inventory/OpnameDetailPage'),
                         ),
                     },
                     {
                         path: '/stock/ingredients',
                         element: page(
-                            () => import('@/features/inventory/IngredientsPage'),
+                            () =>
+                                import('@/features/inventory/IngredientsPage'),
                         ),
                     },
                     {
                         path: '/products/:id/recipe',
                         element: page(
-                            () => import('@/features/recipes/ProductRecipePage'),
+                            () =>
+                                import('@/features/recipes/ProductRecipePage'),
                         ),
                     },
                     {
                         path: '/modifiers/:id/recipe',
                         element: page(
-                            () => import('@/features/recipes/ModifierRecipePage'),
+                            () =>
+                                import('@/features/recipes/ModifierRecipePage'),
                         ),
                     },
                     {

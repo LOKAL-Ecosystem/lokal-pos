@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sales\Pricing;
 
+use App\Domain\Customers\Models\Customer;
 use App\Domain\Sales\Enums\OrderType;
 use Brick\Math\BigDecimal;
 
@@ -22,6 +23,9 @@ final readonly class Cart
         public array $totals,
         public string $serviceRate,
         public bool $needsPreparation,
+        public ?Customer $customer = null,
+        public int $pointsRedeemed = 0,
+        public ?BigDecimal $pointsValue = null,
     ) {}
 
     /** @return array<int, BigDecimal> everything the order takes from stock */

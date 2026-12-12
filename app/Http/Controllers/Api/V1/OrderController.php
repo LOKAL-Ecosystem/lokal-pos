@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Customers\Actions\LoyaltyLedger;
+use App\Domain\Customers\Models\LoyaltyAccount;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Sales\Actions\BuildCart;
@@ -13,6 +15,7 @@ use App\Domain\Sales\Actions\PrintReceipt;
 use App\Domain\Sales\Actions\StockShortages;
 use App\Domain\Sales\Enums\PaymentStatus;
 use App\Domain\Sales\Models\Order;
+use App\Domain\Sales\Pricing\Cart;
 use App\Domain\Sales\Pricing\CartLine;
 use App\Domain\Sales\Pricing\PriceCalculator;
 use App\Http\Controllers\Controller;
@@ -92,7 +95,7 @@ class OrderController extends Controller
     }
 
     /** Prices a cart without saving anything. */
-    public function quote(CartRequest $request, Branch $branch, BuildCart $build, StockShortages $shortages): JsonResponse
+    public function quote(CartRequest $request, Branch $branch, BuildCart $build, StockShortages $shortages, LoyaltyLedger $loyalty): JsonResponse
     {
         $cart = $build($branch, $this->actor($request), $request->validated());
         $totals = $cart->totals;
@@ -120,6 +123,7 @@ class OrderController extends Controller
             'cash_total' => $money(PriceCalculator::roundCash($totals['total'], $branch->cash_rounding)),
             'cash_rounding' => $branch->cash_rounding,
             'allow_open_bill' => $branch->allow_open_bill,
+            'loyalty' => $this->loyaltyQuote($cart, $branch, $loyalty),
             'shortages' => $shortages($branch, $cart->consumption()),
         ]]);
     }
@@ -216,6 +220,40 @@ class OrderController extends Controller
             $request->boolean('wasted'),
             $request->string('idempotency_key')->value(),
         ));
+    }
+
+    /**
+     * What the customer has, may spend on this bill, and would earn by paying it.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function loyaltyQuote(Cart $cart, Branch $branch, LoyaltyLedger $loyalty): ?array
+    {
+        if ($cart->customer === null) {
+            return null;
+        }
+
+        $account = LoyaltyAccount::query()->where('customer_id', $cart->customer->id)->first();
+        $balance = $account->points_balance ?? 0;
+        $totals = $cart->totals;
+        $before = $totals['gross']->minus($totals['item_discount'])->minus($totals['order_discount'])->plus($cart->pointsValue ?? 0);
+        $basis = $loyalty->basis(
+            $totals['gross']->minus($totals['item_discount'])->minus($totals['order_discount']),
+            $totals['tax'],
+            $totals['service_charge'],
+            $branch->tax_inclusive,
+            $branch->tax_on_service,
+        );
+
+        return [
+            'customer' => ['id' => $cart->customer->id, 'name' => $cart->customer->name],
+            'level' => $loyalty->levelOf($account, $branch->organization_id)->name,
+            'balance' => $balance,
+            'points_redeemed' => $cart->pointsRedeemed,
+            'discount' => (string) ($cart->pointsValue ?? BigDecimal::of(0))->toScale(2),
+            'max_redeemable' => $loyalty->redeemable($balance, $before),
+            'points_to_earn' => $loyalty->pointsFor($basis, $loyalty->multiplier($account, $branch->organization_id)),
+        ];
     }
 
     private function present(Order $order): OrderResource

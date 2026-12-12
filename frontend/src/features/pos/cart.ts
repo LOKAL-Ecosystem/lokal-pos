@@ -31,6 +31,8 @@ export type Cart = {
     type: OrderType;
     tableId: number | null;
     customerName: string;
+    /** A registered customer; points are earned and spent on them. */
+    customer: { id: number; name: string } | null;
     notes: string;
     discount: Discount | null;
     lines: CartLine[];
@@ -48,6 +50,7 @@ const empty = (): Cart => ({
     type: 'dine_in',
     tableId: null,
     customerName: '',
+    customer: null,
     notes: '',
     discount: null,
     lines: [],
@@ -73,7 +76,7 @@ const useCartStore = create<CartState>()(
             carts: {},
             change: (key, update) =>
                 set((state) => {
-                    const cart = state.carts[key] ?? empty();
+                    const cart = { ...empty(), ...state.carts[key] };
 
                     return {
                         carts: {
@@ -100,7 +103,7 @@ export function useCart(key: string) {
     const clear = useCartStore((s) => s.clear);
 
     return {
-        cart: stored ?? placeholder,
+        cart: stored ? { ...placeholder, ...stored } : placeholder,
         set: (values: Partial<Cart>) => change(key, () => values),
         clear: () => clear(key),
         /** Adds a line, or one more of an identical one. */

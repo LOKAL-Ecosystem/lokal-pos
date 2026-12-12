@@ -182,6 +182,14 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - Anything that changes a drawer locks its session row first; checkout and refunds must do the same.
 - Cash sales are part of the expected amount; cash refunds join it when refunds are built (step 3d).
 
+## 4.7a Customers and loyalty
+- Customers belong to the business and are shared by all branches. Anyone who sells may search and register them; changing, deleting and adjusting points need `customers.manage` (manager and above). A deleted customer disappears from the till, but their orders and point history stay.
+- **Earning:** 1 point for every Rp10.000 of net sales, rounded down, times the multiplier of the customer's level. Net sales is what the customer paid for goods after every discount and after the points they spent, without tax or service charge. The level used is the one held before this sale.
+- **Spending:** 1 point is worth Rp100 off. A customer may pay at most 50% of what is left to pay with points, never more than their balance. Points are spent only on a payment made at once; an open bill can carry a customer and earns on payment, but cannot spend points.
+- **Levels:** Reguler (Rp0, 1x), Silver (Rp2.000.000, 1,25x) and Gold (Rp10.000.000, 1,5x), by lifetime spend. The owner or an admin may rename them and change the thresholds and multipliers; the three levels cannot be added or removed. The earn rate, point value and 50% cap are constants for now (a settings screen is Phase 7).
+- **Voiding** an order takes back the points it earned, gives back the points it spent and reduces lifetime spend. **Refunding** takes back points in proportion to what has been refunded so far and reduces lifetime spend; points spent are not given back by a partial refund. A balance may end up negative after a refund, but a manual adjustment may not make it negative.
+- Every change is one signed row in the points ledger with a unique reference per document (`earn:order`, `redeem:order`, `void:order`, `restore:order`, `refund:refund`, `adjust:key`), so a retry cannot count twice. Accounts are locked after the cash session and the order. Manual adjustments need a reason and are audited.
+
 ## 4.8 Integrity
 
 - Checkout is idempotent by order `uuid` and `Idempotency-Key`; a repeat returns the first result.

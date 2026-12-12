@@ -28,6 +28,16 @@ export function PaidDialog({
                     <p className="text-sm">
                         {order.receipt_number} · {rupiah(order.total)}
                     </p>
+                    {order.loyalty &&
+                        (order.loyalty.points_earned > 0 ||
+                            order.loyalty.points_redeemed > 0) && (
+                            <p className="text-sm">
+                                {order.loyalty.points_redeemed > 0 &&
+                                    `Poin dipakai ${order.loyalty.points_redeemed}. `}
+                                {order.loyalty.points_earned > 0 &&
+                                    `Poin didapat ${order.loyalty.points_earned}.`}
+                            </p>
+                        )}
                     {change !== undefined && change !== null && (
                         <p className="text-3xl font-semibold tabular-nums">
                             Kembalian {rupiah(change)}

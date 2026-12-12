@@ -1,10 +1,12 @@
 import { Pencil, Trash2 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/States';
+import { CustomerPicker } from '@/features/customers/CustomerPicker';
 import type { DiningTable } from './api';
 import { type Cart, type CartLine, orderTypes, type useCart } from './cart';
 import { DiscountInput } from './DiscountInput';
 import { Stepper } from './ItemDialog';
 import { rupiah } from '@/lib/money';
+import { useCan } from '@/lib/permissions';
 
 type Actions = ReturnType<typeof useCart>;
 
@@ -104,6 +106,7 @@ export function OrderDetails({
     tables: DiningTable[];
 }) {
     const open = tables.filter((t) => t.is_active);
+    const can = useCan();
 
     return (
         <div className="flex flex-col gap-3">
@@ -145,14 +148,24 @@ export function OrderDetails({
                     ))}
                 </select>
             )}
-            <input
-                className="input w-full"
-                aria-label="Nama pelanggan"
-                placeholder="Nama pelanggan (opsional)"
-                maxLength={100}
-                value={cart.customerName}
-                onChange={(e) => actions.set({ customerName: e.target.value })}
-            />
+            {can('customers.operate') && (
+                <CustomerPicker
+                    value={cart.customer}
+                    onChange={(customer) => actions.set({ customer })}
+                />
+            )}
+            {!cart.customer && (
+                <input
+                    className="input w-full"
+                    aria-label="Nama pelanggan"
+                    placeholder="Nama pelanggan (opsional)"
+                    maxLength={100}
+                    value={cart.customerName}
+                    onChange={(e) =>
+                        actions.set({ customerName: e.target.value })
+                    }
+                />
+            )}
         </div>
     );
 }

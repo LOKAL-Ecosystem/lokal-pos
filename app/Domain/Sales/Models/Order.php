@@ -37,6 +37,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $gross_amount
  * @property string $item_discount
  * @property string $order_discount
+ * @property int|null $customer_id
+ * @property int $loyalty_points_redeemed
+ * @property string $loyalty_discount
+ * @property int $loyalty_points_earned
  * @property string $service_charge
  * @property string $tax_amount
  * @property string $rounding

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sales\Actions;
 
+use App\Domain\Customers\Actions\LoyaltyLedger;
 use App\Domain\Identity\Enums\Permission;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
@@ -28,7 +29,7 @@ class ReversalWorkflow
 {
     private const SALE_DRAWER_CLOSED = 'Sesi kas penjualan ini sudah ditutup, jadi tidak bisa di-void. Gunakan refund.';
 
-    public function __construct(private RefundAmounts $amounts, private StockLedger $ledger) {}
+    public function __construct(private RefundAmounts $amounts, private StockLedger $ledger, private LoyaltyLedger $loyalty) {}
 
     /**
      * @param  array{type: string, reason: string, method?: string|null, reference?: string|null, items?: list<array{order_item_id: int|string, quantity?: int|string, restock?: bool}>}  $input
@@ -258,6 +259,8 @@ class ReversalWorkflow
             $sold = (int) $order->items()->sum('quantity');
             $order->update(['payment_status' => $returned >= $sold ? PaymentStatus::Refunded : PaymentStatus::PartiallyRefunded]);
         }
+
+        $this->loyalty->reverse($order, $refund, $user);
 
         Audit::record($refund->type === Refund::VOID ? 'order.voided' : 'order.refunded', $order, [], [
             'reason' => $refund->reason,
