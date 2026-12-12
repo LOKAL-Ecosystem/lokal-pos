@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Link, Outlet } from 'react-router';
 import { FormSkeleton } from '@/components/ui/States';
 import { BranchSelector } from './BranchSelector';
+import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
 /** The kitchen screen: no sidebar, the whole height for the queue. */
@@ -20,6 +21,7 @@ export function KitchenLayout() {
                 <div className="flex min-w-0 flex-1">
                     <BranchSelector />
                 </div>
+                <NotificationBell />
                 <UserMenu />
             </header>
             <main className="flex min-h-0 flex-1 flex-col">

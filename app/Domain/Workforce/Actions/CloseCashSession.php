@@ -3,6 +3,7 @@
 namespace App\Domain\Workforce\Actions;
 
 use App\Domain\Identity\Models\User;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Workforce\Models\CashSession;
 use App\Support\Audit\Audit;
 use Brick\Math\BigDecimal;
@@ -12,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 /** Records what was counted against what should be there. Final. */
 class CloseCashSession
 {
+    public function __construct(private Notifier $notifier) {}
+
     public function __invoke(CashSession $session, User $user, string $countedCash, ?string $note): void
     {
         DB::transaction(function () use ($session, $user, $countedCash, $note): void {
@@ -46,6 +49,7 @@ class CloseCashSession
             ]);
 
             Audit::record('cash_session.closed', $locked, [], $result, $locked->branch_id, $user);
+            $this->notifier->cashDifference($locked);
         }, attempts: 3);
     }
 }

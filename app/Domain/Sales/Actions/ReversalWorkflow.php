@@ -8,6 +8,7 @@ use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
 use App\Domain\Inventory\Actions\StockLedger;
 use App\Domain\Inventory\Enums\MovementType;
+use App\Domain\Notifications\Notifier;
 use App\Domain\Sales\Enums\OrderStatus;
 use App\Domain\Sales\Enums\PaymentMethod;
 use App\Domain\Sales\Enums\PaymentStatus;
@@ -29,7 +30,7 @@ class ReversalWorkflow
 {
     private const SALE_DRAWER_CLOSED = 'Sesi kas penjualan ini sudah ditutup, jadi tidak bisa di-void. Gunakan refund.';
 
-    public function __construct(private RefundAmounts $amounts, private StockLedger $ledger, private LoyaltyLedger $loyalty) {}
+    public function __construct(private RefundAmounts $amounts, private StockLedger $ledger, private LoyaltyLedger $loyalty, private Notifier $notifier) {}
 
     /**
      * @param  array{type: string, reason: string, method?: string|null, reference?: string|null, items?: list<array{order_item_id: int|string, quantity?: int|string, restock?: bool}>}  $input
@@ -60,6 +61,7 @@ class ReversalWorkflow
                 $this->execute($refund, $locked, $branch, $user, $session);
             } else {
                 Audit::record('order.'.$refund->type.'_requested', $locked, [], ['reason' => $refund->reason, 'amount' => $refund->amount], $branch->id, $user);
+                $this->notifier->reversalPending($refund);
             }
 
             return [$refund, true];
@@ -94,6 +96,7 @@ class ReversalWorkflow
             }
 
             $this->execute($locked, $order, $branch, $user, $session);
+            $this->notifier->reversalDecided($locked);
 
             return $locked;
         }, attempts: 3);
@@ -113,6 +116,7 @@ class ReversalWorkflow
                 'decision_note' => $note,
             ]);
             Audit::record('order.'.$locked->type.'_rejected', $locked->order, [], ['note' => $note], $branch->id, $user);
+            $this->notifier->reversalDecided($locked);
 
             return $locked;
         });

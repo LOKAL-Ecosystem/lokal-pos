@@ -8,6 +8,7 @@ use App\Domain\Inventory\Enums\AdjustmentStatus;
 use App\Domain\Inventory\Enums\MovementType;
 use App\Domain\Inventory\Models\StockAdjustment;
 use App\Domain\Inventory\Models\StockAdjustmentItem;
+use App\Domain\Notifications\Notifier;
 use App\Support\Audit\Audit;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 /** Requested by one person, applied to stock when another approves. */
 class AdjustmentWorkflow
 {
-    public function __construct(private StockLedger $ledger) {}
+    public function __construct(private StockLedger $ledger, private Notifier $notifier) {}
 
     /**
      * @param  list<array{ingredient_id: int, quantity: BigDecimal}>  $lines  signed, in base units
@@ -39,6 +40,7 @@ class AdjustmentWorkflow
             }
 
             Audit::record('stock_adjustment.requested', $adjustment, [], ['reason' => $reason], $branch->id, $user);
+            $this->notifier->adjustmentPending($adjustment);
 
             return $adjustment;
         });
@@ -85,6 +87,7 @@ class AdjustmentWorkflow
             ]);
 
             Audit::record("stock_adjustment.{$status->value}", $locked, [], array_filter(['note' => $note]), $locked->branch_id, $user);
+            $this->notifier->adjustmentDecided($locked);
         }, attempts: 3);
     }
 }

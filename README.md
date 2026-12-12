@@ -22,6 +22,8 @@ On a real server, create the business and its owner with `php artisan lokal:inst
 
 New accounts receive an emailed link to set their password, so production needs working mail settings.
 
+Run Laravel's scheduler on the server (`php artisan schedule:run` every minute); it removes old notifications.
+
 ## Development
 
 ```bash

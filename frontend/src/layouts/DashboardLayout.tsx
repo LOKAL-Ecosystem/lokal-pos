@@ -7,6 +7,7 @@ import { useCan } from '@/lib/permissions';
 import { useUiStore } from '@/stores/ui';
 import { BranchSelector } from './BranchSelector';
 import { navigation } from './navigation';
+import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
 function Navigation({ collapsed }: { collapsed: boolean }) {
@@ -139,6 +140,7 @@ export function DashboardLayout() {
                     <div className="flex min-w-0 flex-1">
                         <BranchSelector />
                     </div>
+                    <NotificationBell />
                     <UserMenu />
                 </header>
                 <main className="flex-1 p-4 md:p-8">

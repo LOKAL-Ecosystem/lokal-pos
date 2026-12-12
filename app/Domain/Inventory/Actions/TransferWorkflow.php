@@ -8,6 +8,7 @@ use App\Domain\Inventory\Enums\MovementType;
 use App\Domain\Inventory\Enums\TransferStatus;
 use App\Domain\Inventory\Models\StockMovement;
 use App\Domain\Inventory\Models\StockTransfer;
+use App\Domain\Notifications\Notifier;
 use App\Support\Audit\Audit;
 use Brick\Math\BigDecimal;
 use Closure;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class TransferWorkflow
 {
-    public function __construct(private StockLedger $ledger) {}
+    public function __construct(private StockLedger $ledger, private Notifier $notifier) {}
 
     /** @param list<array{ingredient_id: int, quantity: BigDecimal}> $lines */
     public function request(Branch $to, Branch $from, User $user, ?string $note, array $lines): StockTransfer
@@ -45,6 +46,7 @@ class TransferWorkflow
             }
 
             Audit::record('stock_transfer.requested', $transfer, [], ['from' => $from->name, 'to' => $to->name, 'note' => $note], $to->id, $user);
+            $this->notifier->transferPending($transfer);
 
             return $transfer;
         });
@@ -57,6 +59,7 @@ class TransferWorkflow
         return $this->step($transfer, TransferStatus::Pending, 'Permintaan ini sudah diputuskan.', function (StockTransfer $locked) use ($user): void {
             $locked->update(['status' => TransferStatus::Approved, 'decided_by' => $user->id, 'decided_at' => now()]);
             Audit::record('stock_transfer.approved', $locked, [], [], $locked->from_branch_id, $user);
+            $this->notifier->transferDecided($locked, $user);
         });
     }
 
@@ -65,6 +68,7 @@ class TransferWorkflow
         return $this->step($transfer, TransferStatus::Pending, 'Permintaan ini sudah diputuskan.', function (StockTransfer $locked) use ($user, $note): void {
             $locked->update(['status' => TransferStatus::Rejected, 'decided_by' => $user->id, 'decided_at' => now(), 'decision_note' => $note]);
             Audit::record('stock_transfer.rejected', $locked, [], ['note' => $note], $locked->from_branch_id, $user);
+            $this->notifier->transferDecided($locked, $user);
         });
     }
 
@@ -111,6 +115,7 @@ class TransferWorkflow
 
             $locked->update(['status' => TransferStatus::Shipped, 'shipped_by' => $user->id, 'shipped_at' => now()]);
             Audit::record('stock_transfer.shipped', $locked, [], ['lines' => count($lines)], $from->id, $user);
+            $this->notifier->transferShipped($locked, $user);
         });
     }
 

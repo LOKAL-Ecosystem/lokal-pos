@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { FormSkeleton } from '@/components/ui/States';
 import { BranchSelector } from './BranchSelector';
+import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
 const tabs = [
@@ -43,6 +44,7 @@ export function PosLayout() {
                         ))}
                     </nav>
                 </div>
+                <NotificationBell />
                 <UserMenu />
             </header>
             <main className="flex min-h-0 flex-1 flex-col">

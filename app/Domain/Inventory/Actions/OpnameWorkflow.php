@@ -9,6 +9,7 @@ use App\Domain\Inventory\Enums\OpnameStatus;
 use App\Domain\Inventory\Models\BranchInventory;
 use App\Domain\Inventory\Models\Ingredient;
 use App\Domain\Inventory\Models\StockOpname;
+use App\Domain\Notifications\Notifier;
 use App\Support\Audit\Audit;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 /** counting → submitted → approved, or cancelled before approval. */
 class OpnameWorkflow
 {
-    public function __construct(private StockLedger $ledger) {}
+    public function __construct(private StockLedger $ledger, private Notifier $notifier) {}
 
     /** Takes the system quantity of every active ingredient as it is now. */
     public function start(Branch $branch, User $user, ?string $note): StockOpname
@@ -71,6 +72,7 @@ class OpnameWorkflow
 
             $locked->update(['status' => OpnameStatus::Submitted, 'submitted_by' => $user->id, 'submitted_at' => now()]);
             Audit::record('stock_opname.submitted', $locked, [], [], $locked->branch_id, $user);
+            $this->notifier->opnameSubmitted($locked, $user);
         });
     }
 
@@ -98,6 +100,7 @@ class OpnameWorkflow
 
             $locked->update(['status' => OpnameStatus::Approved, 'approved_by' => $user->id, 'approved_at' => now()]);
             Audit::record('stock_opname.approved', $locked, [], ['differences' => count($lines)], $branch->id, $user);
+            $this->notifier->opnameApproved($locked, $user);
         });
     }
 

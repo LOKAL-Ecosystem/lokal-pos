@@ -8,6 +8,7 @@ use App\Domain\Finance\Models\Expense;
 use App\Domain\Identity\Enums\RoleName;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\User;
+use App\Domain\Notifications\Notifier;
 use App\Support\Audit\Audit;
 use Brick\Math\BigDecimal;
 use Illuminate\Http\UploadedFile;
@@ -25,6 +26,8 @@ class ExpenseWorkflow
     public const MANAGER_LIMIT = '1000000';
 
     public const MAX_ATTACHMENTS = 5;
+
+    public function __construct(private Notifier $notifier) {}
 
     /**
      * @param  array{expense_category_id: int, expense_date: string, amount: string, description: string, payee: string|null}  $data
@@ -60,6 +63,10 @@ class ExpenseWorkflow
                 'request_hash' => $hash,
             ]);
             Audit::record('expense.created', $expense, [], ['amount' => $expense->amount, 'status' => $expense->status->value], $branch->id, $user);
+
+            if (! $own) {
+                $this->notifier->expensePending($expense);
+            }
 
             return [$expense, true];
         }, attempts: 3);
@@ -145,6 +152,7 @@ class ExpenseWorkflow
     {
         $expense->update(['status' => $status, 'decided_by' => $user->id, 'decided_at' => now(), 'decision_note' => $note]);
         Audit::record('expense.'.$status->value, $expense, ['status' => 'pending'], ['status' => $status->value, 'note' => $note], $expense->branch_id, $user);
+        $this->notifier->expenseDecided($expense);
     }
 
     /** @param  \Closure(Expense): void  $act */

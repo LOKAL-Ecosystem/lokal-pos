@@ -8,6 +8,7 @@ use App\Domain\Inventory\Enums\MovementType;
 use App\Domain\Inventory\Models\BranchInventory;
 use App\Domain\Inventory\Models\Ingredient;
 use App\Domain\Inventory\Models\StockMovement;
+use App\Domain\Notifications\Notifier;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 /** The only writer of stock balances: every change leaves a ledger line. */
 class StockLedger
 {
+    public function __construct(private Notifier $notifier) {}
+
     /**
      * @param  list<array{ingredient_id: int, quantity: BigDecimal, unit_cost?: BigDecimal|null, field?: string}>  $lines
      *                                                                                                                     quantity is signed, in base units; unit_cost revalues inbound stock
@@ -39,6 +42,7 @@ class StockLedger
 
         DB::transaction(function () use ($branch, $type, $reference, $user, $lines, $reason, $allowNegative): void {
             $errors = [];
+            $fallen = [];
 
             foreach ($lines as $line) {
                 $stock = $this->lock($branch, $line['ingredient_id']);
@@ -58,6 +62,10 @@ class StockLedger
                     $average = $before->isPositive()
                         ? $before->multipliedBy($average)->plus($line['quantity']->multipliedBy($unitCost))->dividedBy($after, 6, RoundingMode::HalfUp)
                         : $unitCost->toScale(6, RoundingMode::HalfUp);
+                }
+
+                if (! $this->isLow($before, $stock->minimum_quantity) && $this->isLow($after, $stock->minimum_quantity)) {
+                    $fallen[] = $line['ingredient_id'];
                 }
 
                 $stock->quantity = (string) $after->toScale(3);
@@ -84,7 +92,17 @@ class StockLedger
             if ($errors !== []) {
                 throw ValidationException::withMessages($errors);
             }
+
+            $this->notifier->lowStock($branch, $fallen);
         });
+    }
+
+    /** Same rule as the stock screen: below zero, or at or under a minimum that is set. */
+    private function isLow(BigDecimal $quantity, ?string $minimum): bool
+    {
+        $minimum = BigDecimal::of($minimum ?? '0');
+
+        return $quantity->isNegative() || ($minimum->isPositive() && $quantity->isLessThanOrEqualTo($minimum));
     }
 
     public function shortage(int $ingredientId, BigDecimal $available): string

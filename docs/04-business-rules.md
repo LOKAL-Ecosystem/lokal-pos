@@ -196,6 +196,26 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - **Voiding** an order takes back the points it earned, gives back the points it spent and reduces lifetime spend. **Refunding** takes back points in proportion to what has been refunded so far and reduces lifetime spend; points spent are not given back by a partial refund. A balance may end up negative after a refund, but a manual adjustment may not make it negative.
 - Every change is one signed row in the points ledger with a unique reference per document (`earn:order`, `redeem:order`, `void:order`, `restore:order`, `refund:refund`, `adjust:key`), so a retry cannot count twice. Accounts are locked after the cash session and the order. Manual adjustments need a reason and are audited.
 
+## 4.7b Notifications
+- In-app only (a bell in the header of every layout, checked every 30 seconds); nothing is emailed.
+- Who hears what:
+
+| Event | Told to |
+|---|---|
+| Expense waiting (not recorded by an owner) | Holders of `expenses.approve` at the branch; above the manager limit only owners and admins |
+| Stock adjustment requested, opname submitted | Holders of `inventory.approve` at the branch |
+| Transfer requested | Holders of `inventory.approve` at the sending branch |
+| Transfer shipped | Holders of `inventory.manage` at the receiving branch |
+| Void or refund requested (by someone who cannot approve it) | Holders of `sales.reverse` at the branch |
+| Any of the above approved or rejected | The person who asked |
+| An ingredient reaches its minimum, or goes below zero | Holders of `inventory.manage` at the branch, once when the line is crossed (several ingredients of one posting share a notice) |
+| A drawer closed with a difference | Holders of `cash.manage` at the branch |
+
+- Owners count as working at every branch. Inactive accounts are skipped, and nobody is told about their own action.
+- Sent after the transaction commits: a rolled back action announces nothing, and a failure to notify is reported without undoing the action.
+- Each notice carries the branch it is about. A user who no longer works at that branch no longer sees it; opening one switches the app to its branch.
+- Read notices are deleted after 90 days and every notice after 180 days (a daily scheduled job; the scheduler has to run).
+
 ## 4.8 Integrity
 
 - Checkout is idempotent by order `uuid` and `Idempotency-Key`; a repeat returns the first result.
