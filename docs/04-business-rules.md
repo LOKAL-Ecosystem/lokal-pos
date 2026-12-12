@@ -44,6 +44,17 @@ A discount is a percentage or an amount, on a line or on the order. Without the 
 
 **Ingredient purchases are not an operating expense.** They become inventory and reach profit through COGS. Recording them as expenses too would count the cost twice. They appear in the cash flow report. The "ingredients and supplies" expense category is only for items not tracked in inventory.
 
+## 4.2a Cash flow and other income
+
+- **Other income** (`income.manage`: owner, admin, manager, in their own branches) is money that is not a sale: it has no tax, cost or stock. It needs no approval, so every edit and deletion is written to the activity log with the values it replaced. Recording takes an `Idempotency-Key` like expenses do. The date follows the same bounds (no more than a year back, none past tomorrow).
+- The **cash flow** report (`reports.view`) lists money that moved in the chosen range:
+  - In: confirmed payments of paid, non-voided orders (split by method) and other income.
+  - Out: approved refunds, payments to suppliers, and **approved** expenses. Pending and rejected expenses are not included. Voids are not counted on either side, as the sale itself is left out.
+  - Net = in − out.
+- Dates: a sale counts on its order's business date (so it matches the sales figures even when an open bill is paid later), an expense or income on its own date, a refund on its business date, and a supplier payment on the day it was paid in the business's timezone. Ingredient purchases therefore reach the cash flow when they are paid to the supplier, not when goods arrive or are used.
+- It reports what happened to the money, not when the sale was earned: tax and service charge collected are part of the money in. Profit is a different report (5c).
+- Cash that moves between the drawer and the bank (cash-in and cash-out of a session) is not in this report.
+
 ## 4.3 Order lifecycle
 
 ```

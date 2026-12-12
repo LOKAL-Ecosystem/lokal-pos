@@ -222,6 +222,18 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/finance',
+                        element: page(
+                            () => import('@/features/finance/CashFlowPage'),
+                        ),
+                    },
+                    {
+                        path: '/finance/income',
+                        element: page(
+                            () => import('@/features/finance/IncomePage'),
+                        ),
+                    },
+                    {
                         path: '/stock',
                         element: page(
                             () => import('@/features/inventory/StockPage'),

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\DiningTableController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\ExpenseCategoryController;
 use App\Http\Controllers\Api\V1\ExpenseController;
+use App\Http\Controllers\Api\V1\IncomeController;
 use App\Http\Controllers\Api\V1\IngredientController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\KitchenController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RefundController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\ShiftController;
@@ -93,6 +95,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::delete('expenses/{expense}/attachments/{attachment}', [ExpenseController::class, 'detach'])->whereNumber(['expense', 'attachment'])->name('expenses.detach');
         Route::get('expenses/{expense}/attachments/{attachment}', [ExpenseController::class, 'file'])->whereNumber(['expense', 'attachment'])->name('expenses.file');
 
+        Route::apiResource('incomes', IncomeController::class)->only('index', 'store', 'update', 'destroy')->parameters(['incomes' => 'income'])->whereNumber('income');
+
         Route::apiResource('stock-opnames', StockOpnameController::class)
             ->only('index', 'store', 'show')->parameters(['stock-opnames' => 'stockOpname']);
         Route::put('stock-opnames/{stockOpname}/items', [StockOpnameController::class, 'items'])->name('stock-opnames.items');
@@ -159,6 +163,8 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 
     Route::get('dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+
+    Route::get('reports/cash-flow', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
 
     Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
 });

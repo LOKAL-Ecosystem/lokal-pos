@@ -4,6 +4,7 @@ import {
     Coffee,
     LayoutDashboard,
     CalendarClock,
+    Landmark,
     Package,
     Receipt,
     Truck,
@@ -67,6 +68,12 @@ export const navigation: NavItem[] = [
         label: 'Pengeluaran',
         icon: Receipt,
         permissions: ['expenses.manage'],
+    },
+    {
+        to: '/finance',
+        label: 'Keuangan',
+        icon: Landmark,
+        permissions: ['reports.view', 'income.manage'],
     },
     {
         to: '/purchasing',
