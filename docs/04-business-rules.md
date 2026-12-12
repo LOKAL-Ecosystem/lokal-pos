@@ -230,3 +230,11 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - Webhooks: verify signature, store the event id (unique), process in a queue.
 - Order and receipt numbers come from a locked sequence per branch and day, e.g. `JKT01-261211-0042`.
 - Deactivated users lose their sessions immediately.
+
+## 4.9 Authorization sweep and query tuning
+
+- `AuthorizationSweepTest` walks every `api/v1` route (except login and webhooks) against the demo data set and checks, per route: a guest gets 401; a deactivated user gets 401 (never a 404 from route binding); the owner of another business sees nothing of this one and gets 403 or 404; a user whose role has no permissions gets 403 or 404; a manager of another branch gets 404 on branch routes. A new route that forgets its policy or permission check fails this test.
+- Documented exceptions, all in the test with a reason: branch details, the branch menu and settings are readable by any user assigned to the branch (the menu carries no cost figures); roles are global to the installation, so the roles route is not isolated per business.
+- Report endpoints check the permission before they validate input, so a user without the permission gets 403 and never learns what the endpoint accepts.
+- Profiled on 30 days of demo data (about 3,200 orders, 6,900 order lines, 16,500 stock movements): every read endpoint answers in under 200 ms and none loads related rows in a loop. Branch comparison went from 422 ms and 95 queries to 46 ms and 20, and the profit and loss report from 392 ms and 58 queries to about 130 ms and 34, by reusing the sales headline and a gross-profit method instead of building whole reports per branch. The product and category analytics read each order line once.
+- Existing indexes were checked against the busiest queries and kept: none was missing.

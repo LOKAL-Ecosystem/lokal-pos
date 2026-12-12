@@ -79,24 +79,7 @@ class ProfitLoss
     private function figures(array $branchIds, string $from, string $to, string $timezone): array
     {
         $zero = BigDecimal::of(0);
-        $summary = $this->sales->__invoke($branchIds, $from, $to);
-        $net = BigDecimal::of($summary['net_sales']);
-        $service = BigDecimal::of($summary['service_charge']);
-
-        $cost = $this->scalar(DB::table('orders')
-            ->whereIn('branch_id', $branchIds)
-            ->whereBetween('business_date', [$from, $to])
-            ->whereNotNull('paid_at')
-            ->where('payment_status', '!=', PaymentStatus::Voided->value)
-            ->selectRaw('SUM(cogs_total) AS value'));
-        $restocked = $this->scalar(DB::table('refunds')
-            ->whereIn('branch_id', $branchIds)
-            ->whereBetween('business_date', [$from, $to])
-            ->where('status', Refund::APPROVED)
-            ->where('type', Refund::REFUND)
-            ->selectRaw('SUM(restocked_cost) AS value'));
-        $cogs = $cost->minus($restocked);
-        $gross = $net->minus($cogs);
+        ['net' => $net, 'service' => $service, 'cogs' => $cogs, 'gross' => $gross] = $this->gross($branchIds, $from, $to);
 
         $income = $this->scalar(DB::table('income_records')
             ->whereIn('branch_id', $branchIds)
@@ -135,6 +118,36 @@ class ProfitLoss
             'expense_total' => $expenseTotal,
             'operating_profit' => $gross->plus($service)->plus($income)->minus($lossTotal)->minus($expenseTotal),
         ];
+    }
+
+    /**
+     * Net sales less what the goods cost: all that is needed to compare branches.
+     *
+     * @param  list<int>  $branchIds
+     * @param  array<string, mixed>|null  $headline  the sales headline, if the caller already has it
+     * @return array{net: BigDecimal, service: BigDecimal, cogs: BigDecimal, gross: BigDecimal}
+     */
+    public function gross(array $branchIds, string $from, string $to, ?array $headline = null): array
+    {
+        $headline ??= $this->sales->headline($branchIds, $from, $to);
+        $net = BigDecimal::of($headline['net_sales']);
+        $service = BigDecimal::of($headline['service_charge']);
+
+        $cost = $this->scalar(DB::table('orders')
+            ->whereIn('branch_id', $branchIds)
+            ->whereBetween('business_date', [$from, $to])
+            ->whereNotNull('paid_at')
+            ->where('payment_status', '!=', PaymentStatus::Voided->value)
+            ->selectRaw('SUM(cogs_total) AS value'));
+        $restocked = $this->scalar(DB::table('refunds')
+            ->whereIn('branch_id', $branchIds)
+            ->whereBetween('business_date', [$from, $to])
+            ->where('status', Refund::APPROVED)
+            ->where('type', Refund::REFUND)
+            ->selectRaw('SUM(restocked_cost) AS value'));
+        $cogs = $cost->minus($restocked);
+
+        return ['net' => $net, 'service' => $service, 'cogs' => $cogs, 'gross' => $net->minus($cogs)];
     }
 
     /**

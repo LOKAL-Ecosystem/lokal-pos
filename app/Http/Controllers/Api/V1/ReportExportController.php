@@ -19,8 +19,9 @@ class ReportExportController extends Controller
     {
         abort_unless(array_key_exists($type, ReportSheets::TYPES), 404);
 
-        $request->validate(['format' => ['required', Rule::in(array_keys(ExportReport::FORMATS))]]);
+        // The permission is checked before anything is asked of the request.
         [$actor, $from, $to, $branches] = $this->reportScope($request, 6);
+        $request->validate(['format' => ['required', Rule::in(array_keys(ExportReport::FORMATS))]]);
 
         $file = $export($actor, $type, $request->string('format')->toString(), $branches, $from, $to);
 

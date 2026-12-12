@@ -82,9 +82,9 @@ class Analytics
         $rows = [];
 
         foreach ($names as $id => $name) {
-            $sales = $this->sales->__invoke([$id], $from, $to);
-            $profit = $this->profit->__invoke([$id], $from, $to, $timezone);
-            $before = $this->sales->__invoke([$id], $beforeFrom->toDateString(), $beforeTo->toDateString());
+            $sales = $this->sales->headline([$id], $from, $to);
+            ['cogs' => $cogs, 'gross' => $gross] = $this->profit->gross([$id], $from, $to, $sales);
+            $before = $this->sales->headline([$id], $beforeFrom->toDateString(), $beforeTo->toDateString());
 
             $net = BigDecimal::of($sales['net_sales']);
             $earlier = BigDecimal::of($before['net_sales']);
@@ -94,9 +94,9 @@ class Analytics
                 'orders' => $sales['orders'],
                 'net_sales' => $sales['net_sales'],
                 'average_order' => $sales['average_order'],
-                'cogs' => $profit['cogs'],
-                'gross_profit' => $profit['gross_profit'],
-                'gross_margin' => $profit['gross_margin'],
+                'cogs' => $this->money($cogs),
+                'gross_profit' => $this->money($gross),
+                'gross_margin' => $net->isZero() ? null : (string) $gross->multipliedBy(100)->dividedBy($net, 1, RoundingMode::HalfUp),
                 'previous_net_sales' => $before['net_sales'],
                 'growth' => $earlier->isZero() ? null
                     : (string) $net->minus($earlier)->multipliedBy(100)->dividedBy($earlier->abs(), 1, RoundingMode::HalfUp),
@@ -125,16 +125,18 @@ class Analytics
             ->where('payment_status', '!=', PaymentStatus::Voided->value)
             ->selectRaw('id, '.SalesSummary::ITEM_TAX.' AS item_tax');
 
-        $lines = DB::table('order_items')->selectRaw('order_id, SUM(line_total) AS lines_total')->groupBy('order_id');
+        // One pass over the lines of those orders; each line also carries its
+        // order's line total, so tax can be shared out in proportion to it.
+        $lines = DB::table('order_items AS li')->joinSub($orders, 'o', 'o.id', '=', 'li.order_id')
+            ->selectRaw('li.product_name, li.variant_name, li.category_name, li.quantity, li.unit_cost, li.line_total, o.item_tax,
+                SUM(li.line_total) OVER (PARTITION BY li.order_id) AS lines_total');
 
-        return DB::query()->fromSub($orders, 'o')
-            ->join('order_items AS i', 'i.order_id', '=', 'o.id')
-            ->joinSub($lines, 'l', 'l.order_id', '=', 'o.id')
+        return DB::query()->fromSub($lines, 'i')
             ->groupBy($groupBy)
             ->selectRaw('SUM(i.quantity) AS quantity,
-                SUM(i.line_total - COALESCE(o.item_tax * i.line_total / NULLIF(l.lines_total, 0), 0)) AS revenue,
+                SUM(i.line_total - COALESCE(i.item_tax * i.line_total / NULLIF(i.lines_total, 0), 0)) AS revenue,
                 SUM(i.quantity * i.unit_cost) AS cost')
-            ->orderByRaw('SUM(i.line_total - COALESCE(o.item_tax * i.line_total / NULLIF(l.lines_total, 0), 0)) - SUM(i.quantity * i.unit_cost) DESC');
+            ->orderByRaw('SUM(i.line_total - COALESCE(i.item_tax * i.line_total / NULLIF(i.lines_total, 0), 0)) - SUM(i.quantity * i.unit_cost) DESC');
     }
 
     /** @return array{quantity: int, revenue: string, cost: string, profit: string, margin: string|null} */

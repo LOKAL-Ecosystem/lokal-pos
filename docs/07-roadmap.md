@@ -47,6 +47,10 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 ## Phase 7: Hardening and deployment
 Authorization sweep over all endpoints, load testing, query tuning, API documentation, deployment and backup guide, PRD and technical specification finalized from these documents.
 
+- **7a** Authorization sweep and query tuning. **Done.** See section 4.9 of the business rules.
+- **7b** Load test and API documentation.
+- **7c** Deployment and backup guide, final PRD and technical specification.
+
 ## Changes from the suggested roadmap
 - Cashier sessions move from phase 4 to phase 3, because cash payments depend on them.
 - Employee basics move to phase 1, because branch access depends on them.
