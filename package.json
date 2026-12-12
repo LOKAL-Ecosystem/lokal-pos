@@ -1,0 +1,10 @@
+{
+    "private": true,
+    "name": "lokal-pos",
+    "description": "Shortcuts to the React app in frontend/, so npm run dev works from the project root.",
+    "scripts": {
+        "dev": "npm --prefix frontend run dev",
+        "build": "npm --prefix frontend run build",
+        "test:e2e": "npm --prefix frontend run test:e2e"
+    }
+}
