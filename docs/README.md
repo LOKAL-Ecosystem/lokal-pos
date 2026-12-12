@@ -1,6 +1,6 @@
 # Lokal POS: Implementation Plan
 
-Status: **approved**. Implementation starts at step 1a of the roadmap.
+Status: **built**. Chapters 1 to 7 are the plan that was approved and followed; chapters 8 to 10 describe the delivered system.
 
 1. [System architecture](01-architecture.md)
 2. [Module breakdown](02-modules.md)
@@ -9,6 +9,11 @@ Status: **approved**. Implementation starts at step 1a of the roadmap.
 5. [API structure](05-api.md)
 6. [Frontend structure](06-frontend.md)
 7. [Roadmap](07-roadmap.md)
+8. [Deployment, backup and operations](08-deployment.md)
+9. [Product requirements, as built](09-prd.md)
+10. [Technical specification, as built](10-technical-specification.md)
+
+The API is also described, machine-readably, in [openapi.json](openapi.json).
 
 ## Decisions
 

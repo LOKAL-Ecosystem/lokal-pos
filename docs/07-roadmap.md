@@ -49,7 +49,7 @@ Authorization sweep over all endpoints, load testing, query tuning, API document
 
 - **7a** Authorization sweep and query tuning. **Done.** See section 4.9 of the business rules.
 - **7b** Load test and API documentation. **Done.** See section 4.9 of the business rules and the README.
-- **7c** Deployment and backup guide, final PRD and technical specification.
+- **7c** Deployment and backup guide, final PRD and technical specification. **Done:** chapters 8 to 10. Only **6e** (payment gateway) is open, waiting for a decision.
 
 ## Changes from the suggested roadmap
 - Cashier sessions move from phase 4 to phase 3, because cash payments depend on them.

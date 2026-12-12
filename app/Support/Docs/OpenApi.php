@@ -57,6 +57,7 @@ class OpenApi
                         'type' => 'object',
                         'properties' => [
                             'message' => ['type' => 'string'],
+                            'code' => ['type' => 'string', 'enum' => ['unauthenticated', 'forbidden', 'not_found', 'conflict', 'csrf_token_mismatch', 'validation_failed', 'too_many_requests', 'server_error'], 'description' => 'Stable machine-readable reason; some actions add their own.'],
                             'errors' => ['type' => 'object', 'additionalProperties' => ['type' => 'array', 'items' => ['type' => 'string']]],
                         ],
                     ],

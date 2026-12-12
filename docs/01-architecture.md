@@ -15,6 +15,8 @@ The scaffold is an untouched starter kit, so converting it now costs little.
 
 ## 1.2 Target architecture
 
+> This is the plan that was approved. Where the build differs (polling instead of Reverb, no queue worker, SVG charts, no payment gateway yet) see [10.9](10-technical-specification.md).
+
 ```mermaid
 flowchart LR
   subgraph Browser
