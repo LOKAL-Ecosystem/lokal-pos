@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActivityLogController;
+use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\BranchCatalogController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\CashRegisterController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\ShiftController;
 use App\Http\Controllers\Api\V1\StockAdjustmentController;
 use App\Http\Controllers\Api\V1\StockOpnameController;
 use App\Http\Controllers\Api\V1\StockTransferController;
@@ -72,6 +74,14 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         foreach (['submit', 'cancel', 'receipts', 'payments'] as $step) {
             Route::post("purchase-orders/{purchaseOrder}/{$step}", [PurchaseOrderController::class, $step])->whereNumber('purchaseOrder')->name("purchase-orders.{$step}");
         }
+
+        Route::get('shifts/staff', [ShiftController::class, 'staff'])->name('shifts.staff');
+        Route::apiResource('shifts', ShiftController::class)->except('show')->whereNumber('shift');
+        Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('attendance/mine', [AttendanceController::class, 'mine'])->name('attendance.mine');
+        Route::post('attendance/clock-in', [AttendanceController::class, 'clockIn'])->name('attendance.clock-in');
+        Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clock-out');
+        Route::put('attendance/{attendance}', [AttendanceController::class, 'correct'])->whereNumber('attendance')->name('attendance.correct');
 
         Route::apiResource('stock-opnames', StockOpnameController::class)
             ->only('index', 'store', 'show')->parameters(['stock-opnames' => 'stockOpname']);

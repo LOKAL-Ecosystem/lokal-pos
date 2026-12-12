@@ -28,6 +28,8 @@ enum Permission: string
     case ReportsView = 'reports.view';
     case KitchenOperate = 'kitchen.operate';
     case PurchasingManage = 'purchasing.manage';
+    case AttendanceClock = 'attendance.clock';
+    case ShiftsManage = 'shifts.manage';
     case RolesManage = 'roles.manage';
     case SettingsManage = 'settings.manage';
 
@@ -54,6 +56,8 @@ enum Permission: string
             self::ReportsView => 'Melihat laporan penjualan',
             self::KitchenOperate => 'Memakai layar dapur',
             self::PurchasingManage => 'Mengelola pemasok, pembelian, dan pembayarannya',
+            self::AttendanceClock => 'Absen masuk dan pulang, melihat jadwal sendiri',
+            self::ShiftsManage => 'Mengatur jadwal shift dan mengoreksi absensi',
             self::RolesManage => 'Mengatur peran dan izin',
             self::SettingsManage => 'Mengubah pengaturan bisnis',
         };
@@ -75,9 +79,9 @@ enum Permission: string
             self::BranchesUpdate, self::ActivityLogsView, self::CatalogManage => [RoleName::Owner, RoleName::Admin],
             self::EmployeesView, self::EmployeesManage, self::UsersManage, self::CatalogBranchPricing,
             self::InventoryView, self::InventoryManage, self::InventoryApprove, self::CashManage, self::SalesDiscount, self::SalesManage,
-            self::SalesReverse, self::ReportsView, self::PurchasingManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
+            self::SalesReverse, self::ReportsView, self::PurchasingManage, self::ShiftsManage => [RoleName::Owner, RoleName::Admin, RoleName::Manager],
             self::CashOperate, self::SalesOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier],
-            self::KitchenOperate => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier, RoleName::Barista],
+            self::KitchenOperate, self::AttendanceClock => [RoleName::Owner, RoleName::Admin, RoleName::Manager, RoleName::Cashier, RoleName::Barista],
         };
     }
 }

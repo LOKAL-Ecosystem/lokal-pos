@@ -80,7 +80,8 @@ Planned, not built (the kitchen polls instead): broadcast channel `private-branc
 | `/branches/{b}/purchase-orders` (`GET` with `?status=`, `POST`), `/{id}` (`GET`, `PUT` for drafts), `/{id}/submit`, `/cancel` (needs `reason`), `/receipts` †, `/payments` † | Purchasing. Lines are `{ingredient_id, quantity, unit, price}` with the price per chosen unit; a receipt lists `{ingredient_id, quantity, unit}` for what arrived |
 | `CRUD /expense-categories`, `/branches/{b}/expenses`, `/{id}/approve`, `/reject` | Expenses |
 | `CRUD /branches/{b}/incomes` | Other income |
-| `CRUD /branches/{b}/shifts`; `POST /attendance/clock-in`, `/clock-out` | Workforce |
+| `/branches/{b}/shifts` (`GET ?from&to`, `POST`, `PUT /{id}`, `DELETE /{id}`), `/shifts/staff` | Shift plan. Times are the branch's wall clock (`date`, `start_time`, `end_time`; an end earlier than the start runs past midnight). Managers see everyone; other staff see only their own |
+| `/branches/{b}/attendance` (`GET ?from&to&employee_id`), `/attendance/mine`, `POST /attendance/clock-in`, `/clock-out`, `PUT /attendance/{id}` | Attendance. `mine` is the clock screen (open record plus the next 7 days of shifts); `PUT` is a manager's correction and needs a `reason` |
 | `CRUD /customers`, `GET /customers/{id}/orders`, `/loyalty` | Customers |
 | `GET /dashboard/summary?date_from&date_to&branch_ids[]` | Figures of the day or range (`reports.view`), limited to the caller's branches |
 | `GET /dashboard/sales-trend`, `/peak-hours`, `/top-products`, `/payment-methods`, `/branch-comparison` | Analytics |

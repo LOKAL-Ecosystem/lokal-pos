@@ -29,7 +29,7 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 - **4a** (done) Kitchen display: queue, steps, rush flag, waiting timers. Polls every 5 seconds; WebSocket broadcast can replace it later without changing the screen.
 - **4b** (done) Stock transfers between branches: request, approve, ship, receive, shortfall as loss in transit.
 - **4c** (done) Suppliers and purchasing: orders, partial receiving at the agreed price, instalment payments.
-- **4d** Shift scheduling and attendance.
+- **4d** (done) Shift scheduling and attendance: weekly plan per branch, clock in and out, late and overtime from the plan, corrections with a reason.
 
 ## Phase 5: Finance
 Expenses with approval and attachments, other income, cash flow, COGS, profit and loss, full dashboard.

@@ -74,6 +74,12 @@ class Branch extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    /** The timezone this branch keeps its wall clock in. */
+    public function zone(): string
+    {
+        return $this->timezone ?? $this->organization->timezone;
+    }
+
     /** @return BelongsTo<Employee, $this> */
     public function manager(): BelongsTo
     {

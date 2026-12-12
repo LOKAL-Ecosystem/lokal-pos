@@ -119,6 +119,17 @@ Void and refund need an authorized approver and a reason. The approver chooses p
   - Payments may be made in instalments once the order is sent, even before goods arrive, and never beyond the total: `unpaid → partial → paid`. They are recorded against the order only; there is no cash-drawer link. Supplier payables and the cash flow report arrive in phase 5.
   - Receiving and paying take an `Idempotency-Key`; the same key and body replays the first result, a different body under the same key is a 409. Each step locks the order first, so two devices cannot receive or pay the same amount twice.
 
+## 4.6b Shifts and attendance
+
+- Two permissions: `attendance.clock` (all roles: clock in and out, see one's own shifts and records) and `shifts.manage` (owner, admin, manager: plan shifts, see everyone's records, correct them). A manager acts only in their own branches.
+- Shifts are stored as UTC instants and entered in the **branch's** wall clock. A shift whose end is earlier than its start ends the next day. One person cannot hold two overlapping shifts (back to back is fine); planning locks the employee so two managers cannot both create an overlap. Only people assigned to the branch can be scheduled there.
+- Clocking in needs an employee record at that branch (an owner who is not an employee does not clock). Each step locks the employee, so a double tap or a second device cannot open two records or close one twice (409 after).
+- A person with an open record cannot clock in again, at any branch, until it is closed or a manager corrects it.
+- A shift is matched when the person clocks in up to 2 hours before it starts until it ends. **Late** is the whole minutes after the shift start; **overtime** is the whole minutes after the shift end at clock-out. Arriving early is not late, and working without a shift is still recorded with zero late and zero overtime.
+- A correction needs a reason and keeps the original clock-in and clock-out on the record, plus who corrected and when; late and overtime are recalculated against the same shift and the change goes to the activity log. A record cannot span more than 24 hours.
+- Deleting a shift never deletes attendance that already references it.
+- Payroll, leave and geofencing are not part of this step.
+
 ## 4.6a Recipes and theoretical cost
 
 - A variant recipe lists ingredients and quantities. A modifier either adds ingredients (extra shot) or replaces one with another of the same unit (fresh milk → oat milk), taking the quantity the variant uses.

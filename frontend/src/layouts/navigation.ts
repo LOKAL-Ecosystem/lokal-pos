@@ -3,6 +3,7 @@ import {
     ChefHat,
     Coffee,
     LayoutDashboard,
+    CalendarClock,
     Package,
     Truck,
     type LucideIcon,
@@ -65,6 +66,12 @@ export const navigation: NavItem[] = [
         label: 'Pembelian',
         icon: Truck,
         permissions: ['purchasing.manage'],
+    },
+    {
+        to: '/schedule',
+        label: 'Jadwal',
+        icon: CalendarClock,
+        permissions: ['attendance.clock'],
     },
     {
         to: '/branches',

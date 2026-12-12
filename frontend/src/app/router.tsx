@@ -174,6 +174,24 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/schedule',
+                        element: page(
+                            () => import('@/features/workforce/ClockPage'),
+                        ),
+                    },
+                    {
+                        path: '/schedule/shifts',
+                        element: page(
+                            () => import('@/features/workforce/ShiftsPage'),
+                        ),
+                    },
+                    {
+                        path: '/schedule/attendance',
+                        element: page(
+                            () => import('@/features/workforce/AttendancePage'),
+                        ),
+                    },
+                    {
                         path: '/stock',
                         element: page(
                             () => import('@/features/inventory/StockPage'),
