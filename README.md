@@ -18,6 +18,21 @@ composer setup
 php artisan db:seed   # roles and permissions; locally also owner@lokalpos.test / password
 ```
 
+### Demo data
+
+To have something to look at, fill an **empty** local database with a business that has traded for a month:
+
+```bash
+php artisan migrate:fresh --seed          # wipes the database it is pointed at, so check .env first
+php artisan db:seed --class=DemoSeeder    # about nine minutes
+```
+
+It builds three cafés (Menteng, Kemang, Dago) with an admin, a manager, two cashiers and two baristas each, a menu with recipes and modifiers, suppliers, stock, 30 customers and thirty days of trading: shifts and attendance, drawers opened and closed (some with a difference), sales paid several ways and open dine-in bills, kitchen steps, refunds, voids and cancellations, loyalty points, purchases with part payments, two stock transfers, counts and write-offs, expenses (approved, rejected and waiting) and other income. The last day stops at the present moment, so the kitchen queue and some drawers are still open.
+
+It drives the application's own API with the clock set to when each thing would have happened, so stock, drawers, points and costs are consistent and the reports have real figures to show. The data is the same on every run. Every account uses the password `password`: `owner@lokalpos.test`, `admin@lokalpos.test`, `manager.menteng@lokalpos.test`, `kasir1.menteng@lokalpos.test`, `barista1.menteng@lokalpos.test` (and the same for `kemang` and `dago`).
+
+`DEMO_DAYS` (1 to 120, default 30) sets how many days to build and `DEMO_SCALE` (default 1) how busy they are, e.g. `DEMO_DAYS=7 DEMO_SCALE=0.5 php artisan db:seed --class=DemoSeeder` takes about a minute. It only runs when `APP_ENV=local` and refuses a database that already has branches.
+
 On a real server, create the business and its owner with `php artisan lokal:install` instead of the local account, and run `php artisan access:sync` after every deployment. Product images are served from `public/storage`: `composer setup` creates the link, otherwise run `php artisan storage:link`.
 
 New accounts receive an emailed link to set their password, so production needs working mail settings.
