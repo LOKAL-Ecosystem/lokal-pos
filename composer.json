@@ -9,12 +9,14 @@
     ],
     "license": "proprietary",
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "brick/math": "^1.0",
+        "dompdf/dompdf": "^3.1",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0",
+        "openspout/openspout": "^5.16",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {

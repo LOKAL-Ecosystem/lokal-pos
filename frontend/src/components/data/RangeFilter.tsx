@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Field } from '@/components/form/Field';
 
 export type DateRange = { from: string; to: string };
@@ -29,11 +30,14 @@ export function RangeFilter({
     onChange,
     quick = defaultQuick,
     spaced = true,
+    actions,
 }: {
     range: DateRange;
     onChange: (range: DateRange) => void;
     quick?: Quick;
     spaced?: boolean;
+    /** Sits at the end of the row, e.g. the export menu. */
+    actions?: ReactNode;
 }) {
     return (
         <div
@@ -76,6 +80,7 @@ export function RangeFilter({
                 }
                 onChange={(e) => onChange({ ...range, to: e.target.value })}
             />
+            {actions && <div className="ml-auto">{actions}</div>}
         </div>
     );
 }

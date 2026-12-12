@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReportExportController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\ShiftController;
@@ -179,6 +180,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::get('membership-levels', [MembershipLevelController::class, 'index'])->name('membership-levels.index');
     Route::put('membership-levels/{level}', [MembershipLevelController::class, 'update'])->name('membership-levels.update');
     Route::get('reports/cash-flow', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
+    Route::get('reports/{type}/export', [ReportExportController::class, 'show'])->name('reports.export');
     Route::get('reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');
 
     Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');

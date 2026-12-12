@@ -4,7 +4,7 @@
 
 | Item | Found | Spec asks for |
 |---|---|---|
-| Framework | Laravel 13.46, PHP 8.5 (Herd) | Laravel, PHP 8.3+ |
+| Framework | Laravel 13.46, PHP 8.5 (Herd) | Laravel, PHP 8.4+ |
 | Frontend | Inertia 3 + React 19, inside `resources/js` | Separate React SPA over a REST API |
 | UI kit | shadcn/Radix | DaisyUI v5 |
 | Auth | Fortify (+ passkeys, 2FA) | Sanctum |

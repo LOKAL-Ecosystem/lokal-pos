@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DataTable } from '@/components/data/DataTable';
+import { ExportMenu } from '@/components/data/ExportMenu';
 import { defaultRange, RangeFilter } from '@/components/data/RangeFilter';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
@@ -17,7 +18,17 @@ export default function ProfitLossPage() {
         <>
             <PageHeader title="Keuangan" />
             <FinanceTabs />
-            <RangeFilter range={range} onChange={setRange} />
+            <RangeFilter
+                range={range}
+                onChange={setRange}
+                actions={
+                    <ExportMenu
+                        reports={[{ type: 'profit-loss', label: 'Laba rugi' }]}
+                        range={range}
+                        branchId={branch?.id ?? null}
+                    />
+                }
+            />
 
             {query.error ? (
                 <ErrorState

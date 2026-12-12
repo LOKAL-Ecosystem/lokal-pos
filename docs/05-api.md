@@ -97,7 +97,7 @@ The order body and the quote also take `customer_id` and `redeem_points`. The qu
 
 Top products, payment methods and the branch comparison are part of `/dashboard/summary`; one query defines each figure, so they cannot differ from the totals. Both new endpoints take the same `date_from`, `date_to` and `branch_ids[]` as the summary.
 | `GET /reports/{type}` | `sales, transactions, products, categories, branches, inventory, stock-movements, opname, purchasing, expenses, profit-loss, cash-sessions, payments` |
-| `POST /reports/{type}/exports`, `GET /exports/{id}` | Queued PDF/XLSX/CSV |
+| `GET /reports/{type}/export?format=csv\|xlsx\|pdf&date_from&date_to&branch_ids[]` | A report as a file to download, for `type` `sales-summary`, `sales-trend`, `cash-flow` or `profit-loss`. Needs `reports.view`; the range and branch rules are those of the screen. Built when asked and returned at once (ranges are capped at a year), not queued; a queue can be added if ranges grow. Each export is written to the activity log |
 | `GET /notifications`, `POST /notifications/{id}/read` | Notifications |
 | `POST /webhooks/payments/{provider}` | Signed gateway callback |
 

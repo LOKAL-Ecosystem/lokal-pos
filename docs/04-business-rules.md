@@ -66,6 +66,12 @@ The **profit and loss** report (`reports.view`) follows the definitions in 4.2, 
 - **Operating profit** = net sales − COGS + service charge + other income − inventory losses − expenses. For more than one branch each gets a line of net sales, gross profit and operating profit.
 - Tax is never in profit. Service charge counts as income, net of what refunds gave back.
 
+## 4.2c Report exports
+- A file holds the figures the screen shows: the export reads the same Reporting query, so the two cannot differ. Dates, branches and who may ask follow the report itself (`reports.view`, only the caller's branches, at most a year).
+- CSV and XLSX keep money and counts as numbers, so they can be added up; PDF writes rupiah as Rp1.234.567. The CSV opens in Excel with accents intact (UTF-8 with a byte order mark) and uses a comma as separator.
+- Words in a file (product, branch and category names) are never run as formulas: CSV prefixes them with an apostrophe when they start with `=`, `+`, `-`, `@`, a tab or a carriage return, and XLSX writes them as plain text.
+- Every export is recorded in the activity log with the report, format, range and branches.
+
 ## 4.3 Order lifecycle
 
 ```

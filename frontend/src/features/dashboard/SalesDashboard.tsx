@@ -5,6 +5,7 @@ import { ChartCard } from '@/components/charts/ChartCard';
 import { LineChart } from '@/components/charts/LineChart';
 import { RankedBars } from '@/components/charts/RankedBars';
 import { DataTable } from '@/components/data/DataTable';
+import { ExportMenu } from '@/components/data/ExportMenu';
 import {
     dateIn,
     isValidRange,
@@ -54,6 +55,22 @@ export function SalesDashboard() {
                 onChange={setRange}
                 quick={quick}
                 spaced={false}
+                actions={
+                    <ExportMenu
+                        reports={[
+                            {
+                                type: 'sales-summary',
+                                label: 'Ringkasan penjualan',
+                            },
+                            {
+                                type: 'sales-trend',
+                                label: 'Penjualan per hari',
+                            },
+                        ]}
+                        range={range}
+                        branchId={id}
+                    />
+                }
             />
 
             {!isValidRange(range) ? null : summary.error ? (

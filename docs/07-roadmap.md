@@ -39,7 +39,7 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 
 ## Phase 6: Advanced
 - **6a** (done) Customers and loyalty: registration, search, points earned and spent at the till, three levels, manual adjustments.
-- **6b** Export of reports to CSV, XLSX and PDF.
+- **6b** (done) Export of the sales summary, daily sales, cash flow and profit and loss to CSV, XLSX and PDF.
 - **6c** Notifications.
 - **6d** Advanced analytics.
 - **6e** Payment gateway (optional).
