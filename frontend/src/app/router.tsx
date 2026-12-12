@@ -237,6 +237,24 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/analytics',
+                        element: page(
+                            () => import('@/features/analytics/ProductsPage'),
+                        ),
+                    },
+                    {
+                        path: '/analytics/categories',
+                        element: page(
+                            () => import('@/features/analytics/CategoriesPage'),
+                        ),
+                    },
+                    {
+                        path: '/analytics/branches',
+                        element: page(
+                            () => import('@/features/analytics/BranchesPage'),
+                        ),
+                    },
+                    {
                         path: '/finance',
                         element: page(
                             () => import('@/features/finance/CashFlowPage'),

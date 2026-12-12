@@ -72,6 +72,14 @@ The **profit and loss** report (`reports.view`) follows the definitions in 4.2, 
 - Words in a file (product, branch and category names) are never run as formulas: CSV prefixes them with an apostrophe when they start with `=`, `+`, `-`, `@`, a tab or a carriage return, and XLSX writes them as plain text.
 - Every export is recorded in the activity log with the report, format, range and branches.
 
+## 4.2d Analytics
+- Products and categories are read from the line snapshots (name, category, price and cost) taken at the sale, so a later price, recipe or category change does not rewrite history. A product is one line per name and variant.
+- A line's revenue is what it sold for after discounts, less the tax that sits inside the price of a tax-inclusive order (shared across the order's lines in proportion to their value), so product and category revenue add up to the net sales of the sales report. Its cost is the unit cost fixed at the sale times the quantity; profit is revenue less cost, and margin is profit as a percent of revenue (none when revenue is zero).
+- Product and category figures are counted **before refunds**, like the top-products list, because a refund is not tied to a line's value. Voided and unpaid orders are left out. The product table holds the 200 most profitable lines.
+- A category's share is its revenue as a percent of all category revenue in the range.
+- The branch comparison is **after refunds** and takes its figures from the sales summary and the profit report, so it cannot disagree with them: net sales, orders, average order, COGS, gross profit and margin. Growth compares net sales with the period just before, of the same length; it is empty when that period had no sales.
+- Same rules as the other reports: `reports.view`, the caller's branches only, at most a year. All three can be exported.
+
 ## 4.3 Order lifecycle
 
 ```

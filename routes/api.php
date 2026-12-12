@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\ActivityLogController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
 use App\Http\Controllers\Api\V1\AttendanceController;
 use App\Http\Controllers\Api\V1\BranchCatalogController;
 use App\Http\Controllers\Api\V1\BranchController;
@@ -180,6 +181,9 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::post('customers/{customer}/loyalty-adjustments', [CustomerController::class, 'adjust'])->name('customers.adjust');
     Route::get('membership-levels', [MembershipLevelController::class, 'index'])->name('membership-levels.index');
     Route::put('membership-levels/{level}', [MembershipLevelController::class, 'update'])->name('membership-levels.update');
+    Route::get('analytics/products', [AnalyticsController::class, 'products'])->name('analytics.products');
+    Route::get('analytics/categories', [AnalyticsController::class, 'categories'])->name('analytics.categories');
+    Route::get('analytics/branches', [AnalyticsController::class, 'branches'])->name('analytics.branches');
     Route::get('reports/cash-flow', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
     Route::get('reports/{type}/export', [ReportExportController::class, 'show'])->name('reports.export');
     Route::get('reports/profit-loss', [ReportController::class, 'profitLoss'])->name('reports.profit-loss');

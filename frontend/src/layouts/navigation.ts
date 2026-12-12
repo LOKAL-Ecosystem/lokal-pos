@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     CalendarClock,
     Contact,
+    ChartColumn,
     Landmark,
     Package,
     Receipt,
@@ -75,6 +76,12 @@ export const navigation: NavItem[] = [
         label: 'Pengeluaran',
         icon: Receipt,
         permissions: ['expenses.manage'],
+    },
+    {
+        to: '/analytics',
+        label: 'Analitik',
+        icon: ChartColumn,
+        permissions: ['reports.view'],
     },
     {
         to: '/finance',

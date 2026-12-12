@@ -41,7 +41,7 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 - **6a** (done) Customers and loyalty: registration, search, points earned and spent at the till, three levels, manual adjustments.
 - **6b** (done) Export of the sales summary, daily sales, cash flow and profit and loss to CSV, XLSX and PDF.
 - **6c** (done) In-app notifications: approvals waiting, their decisions, transfers shipped, low stock and cash differences, with a bell in every layout.
-- **6d** Advanced analytics.
+- **6d** (done) Analytics: margin per product, per category and a branch comparison with growth, in a new Analytics menu, each exportable.
 - **6e** Payment gateway (optional).
 
 ## Phase 7: Hardening and deployment

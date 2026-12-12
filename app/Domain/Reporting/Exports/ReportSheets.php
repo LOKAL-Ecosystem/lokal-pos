@@ -2,6 +2,7 @@
 
 namespace App\Domain\Reporting\Exports;
 
+use App\Domain\Reporting\Analytics;
 use App\Domain\Reporting\CashFlow;
 use App\Domain\Reporting\ProfitLoss;
 use App\Domain\Reporting\SalesSummary;
@@ -19,6 +20,9 @@ class ReportSheets
         'sales-trend' => 'Penjualan per hari',
         'cash-flow' => 'Arus kas',
         'profit-loss' => 'Laba rugi',
+        'product-margin' => 'Margin per produk',
+        'category-margin' => 'Margin per kategori',
+        'branch-comparison' => 'Perbandingan cabang',
     ];
 
     private const METHODS = [
@@ -34,6 +38,7 @@ class ReportSheets
         private readonly SalesTrend $trend,
         private readonly CashFlow $cashFlow,
         private readonly ProfitLoss $profitLoss,
+        private readonly Analytics $analytics,
     ) {}
 
     /**
@@ -48,6 +53,9 @@ class ReportSheets
             'sales-summary' => $this->salesSummary($sheet, ($this->summary)($branchIds, $from, $to)),
             'sales-trend' => $this->salesTrend($sheet, ($this->trend)($branchIds, $from, $to)),
             'cash-flow' => $this->cashFlow($sheet, ($this->cashFlow)($branchIds, $from, $to, $timezone)),
+            'product-margin' => $this->productMargin($sheet, $this->analytics->products($branchIds, $from, $to)),
+            'category-margin' => $this->categoryMargin($sheet, $this->analytics->categories($branchIds, $from, $to)['categories']),
+            'branch-comparison' => $this->branchComparison($sheet, $this->analytics->branches($branchIds, $from, $to, $timezone)),
             default => $this->profitLoss($sheet, ($this->profitLoss)($branchIds, $from, $to, $timezone)),
         };
 
@@ -145,6 +153,36 @@ class ReportSheets
         $sheet->section('Pengeluaran per kategori', ['Kategori', 'Nilai'], $this->rows($d['expenses']['categories'], fn (array $r): array => [$r['name'], Cell::money($r['amount'])]));
 
         $sheet->section('Per cabang', ['Cabang', 'Penjualan bersih', 'Laba kotor', 'Laba operasional'], $this->rows($d['branches'], fn (array $r): array => [$r['name'], Cell::money($r['net_sales']), Cell::money($r['gross_profit']), Cell::money($r['operating_profit'])]));
+    }
+
+    /** @param  list<array<string, mixed>>  $products */
+    private function productMargin(Sheet $sheet, array $products): void
+    {
+        $sheet->section(
+            'Dihitung sebelum refund',
+            ['Produk', 'Varian', 'Kategori', 'Terjual', 'Penjualan', 'HPP', 'Laba kotor', 'Margin'],
+            $this->rows($products, fn (array $r): array => [$r['product'], $r['variant'], $r['category'], Cell::int($r['quantity']), Cell::money($r['revenue']), Cell::money($r['cost']), Cell::money($r['profit']), $r['margin'] === null ? '' : Cell::percent($r['margin'])]),
+        );
+    }
+
+    /** @param  list<array<string, mixed>>  $categories */
+    private function categoryMargin(Sheet $sheet, array $categories): void
+    {
+        $sheet->section(
+            'Dihitung sebelum refund',
+            ['Kategori', 'Terjual', 'Penjualan', 'Bagian', 'HPP', 'Laba kotor', 'Margin'],
+            $this->rows($categories, fn (array $r): array => [$r['category'], Cell::int($r['quantity']), Cell::money($r['revenue']), $r['share'] === null ? '' : Cell::percent($r['share']), Cell::money($r['cost']), Cell::money($r['profit']), $r['margin'] === null ? '' : Cell::percent($r['margin'])]),
+        );
+    }
+
+    /** @param  list<array<string, mixed>>  $branches */
+    private function branchComparison(Sheet $sheet, array $branches): void
+    {
+        $sheet->section(
+            'Penjualan setelah refund; pertumbuhan terhadap periode sebelumnya yang sama panjang',
+            ['Cabang', 'Transaksi', 'Penjualan bersih', 'Rata-rata per transaksi', 'HPP', 'Laba kotor', 'Margin', 'Periode sebelumnya', 'Pertumbuhan'],
+            $this->rows($branches, fn (array $r): array => [$r['name'], Cell::int($r['orders']), Cell::money($r['net_sales']), Cell::money($r['average_order']), Cell::money($r['cogs']), Cell::money($r['gross_profit']), $r['gross_margin'] === null ? '' : Cell::percent($r['gross_margin']), Cell::money($r['previous_net_sales']), $r['growth'] === null ? '' : Cell::percent($r['growth'])]),
+        );
     }
 
     /**
