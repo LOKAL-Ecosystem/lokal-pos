@@ -119,6 +119,18 @@ Void and refund need an authorized approver and a reason. The approver chooses p
   - Payments may be made in instalments once the order is sent, even before goods arrive, and never beyond the total: `unpaid → partial → paid`. They are recorded against the order only; there is no cash-drawer link. Supplier payables and the cash flow report arrive in phase 5.
   - Receiving and paying take an `Idempotency-Key`; the same key and body replays the first result, a different body under the same key is a 409. Each step locks the order first, so two devices cannot receive or pay the same amount twice.
 
+## 4.6c Expenses
+
+- Two permissions, `expenses.manage` (record, edit, withdraw, read; owner, admin, manager) and `expenses.approve` (owner, admin, manager). A manager works only in their own branches. Categories are read with `expenses.manage` and kept with `catalog.manage` (owner, admin).
+- `pending → approved` or `rejected`, decided once. Only approved expenses reach the reports; pending and rejected ones never do. A rejection needs a reason.
+- An owner's own expense is approved on the spot. For everyone else, nobody approves their own expense (403).
+- A manager may approve up to **Rp1.000.000** per expense (the limit itself is allowed); above that only an admin or the owner can. The limit is a constant for now; a business settings screen can make it editable later.
+- While pending the expense can be edited, withdrawn (deleted, with its files) and have receipts added or removed. Once decided it is frozen. A rejected expense is not resubmitted: record a new one.
+- Recording takes an `Idempotency-Key`; the same key and body replays the first result, a different body under the same key is a 409. Each step locks the expense, so two approvers cannot both decide it.
+- The date cannot be more than a year back or beyond tomorrow; amounts are positive with at most two decimals.
+- Receipts live on the private disk under the business's folder, are checked by their real type and size, and are opened only through the expense's own route, which re-checks branch and permission.
+- Ingredient purchases are not recorded here (see 4.2): they come through purchasing.
+
 ## 4.6b Shifts and attendance
 
 - Two permissions: `attendance.clock` (all roles: clock in and out, see one's own shifts and records) and `shifts.manage` (owner, admin, manager: plan shifts, see everyone's records, correct them). A manager acts only in their own branches.

@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DiningTableController;
 use App\Http\Controllers\Api\V1\EmployeeController;
+use App\Http\Controllers\Api\V1\ExpenseCategoryController;
+use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\IngredientController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\KitchenController;
@@ -83,6 +85,14 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
         Route::post('attendance/clock-out', [AttendanceController::class, 'clockOut'])->name('attendance.clock-out');
         Route::put('attendance/{attendance}', [AttendanceController::class, 'correct'])->whereNumber('attendance')->name('attendance.correct');
 
+        Route::apiResource('expenses', ExpenseController::class)->parameters(['expenses' => 'expense'])->whereNumber('expense');
+        foreach (['approve', 'reject'] as $step) {
+            Route::post("expenses/{expense}/{$step}", [ExpenseController::class, $step])->whereNumber('expense')->name("expenses.{$step}");
+        }
+        Route::post('expenses/{expense}/attachments', [ExpenseController::class, 'attach'])->whereNumber('expense')->name('expenses.attach');
+        Route::delete('expenses/{expense}/attachments/{attachment}', [ExpenseController::class, 'detach'])->whereNumber(['expense', 'attachment'])->name('expenses.detach');
+        Route::get('expenses/{expense}/attachments/{attachment}', [ExpenseController::class, 'file'])->whereNumber(['expense', 'attachment'])->name('expenses.file');
+
         Route::apiResource('stock-opnames', StockOpnameController::class)
             ->only('index', 'store', 'show')->parameters(['stock-opnames' => 'stockOpname']);
         Route::put('stock-opnames/{stockOpname}/items', [StockOpnameController::class, 'items'])->name('stock-opnames.items');
@@ -129,6 +139,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
 
     Route::apiResource('categories', CategoryController::class)->except('show');
     Route::apiResource('suppliers', SupplierController::class)->except('show');
+    Route::apiResource('expense-categories', ExpenseCategoryController::class)->except('show')->parameters(['expense-categories' => 'expenseCategory']);
     Route::post('products/{product}/image', [ProductController::class, 'storeImage'])->name('products.image.store');
     Route::delete('products/{product}/image', [ProductController::class, 'destroyImage'])->name('products.image.destroy');
     Route::apiResource('products', ProductController::class);

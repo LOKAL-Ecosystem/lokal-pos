@@ -5,6 +5,7 @@ import {
     LayoutDashboard,
     CalendarClock,
     Package,
+    Receipt,
     Truck,
     type LucideIcon,
     ShieldCheck,
@@ -60,6 +61,12 @@ export const navigation: NavItem[] = [
         label: 'Stok',
         icon: Package,
         permissions: ['inventory.view'],
+    },
+    {
+        to: '/expenses',
+        label: 'Pengeluaran',
+        icon: Receipt,
+        permissions: ['expenses.manage'],
     },
     {
         to: '/purchasing',

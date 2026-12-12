@@ -32,7 +32,10 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 - **4d** (done) Shift scheduling and attendance: weekly plan per branch, clock in and out, late and overtime from the plan, corrections with a reason.
 
 ## Phase 5: Finance
-Expenses with approval and attachments, other income, cash flow, COGS, profit and loss, full dashboard.
+- **5a** (done) Expenses: categories, recording, approval with a manager limit, receipt attachments.
+- **5b** Other income and the cash flow report.
+- **5c** COGS, inventory losses and the profit and loss report.
+- **5d** Full dashboard with charts.
 
 ## Phase 6: Advanced
 Customers and loyalty, payment gateway, notifications, advanced analytics, PDF/XLSX/CSV export.

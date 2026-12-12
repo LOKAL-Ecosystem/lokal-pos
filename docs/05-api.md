@@ -78,7 +78,9 @@ Planned, not built (the kitchen polls instead): broadcast channel `private-branc
 |---|---|
 | `CRUD /suppliers` (no `show`) | Suppliers; delete is a soft delete, refused (409) while an order is running |
 | `/branches/{b}/purchase-orders` (`GET` with `?status=`, `POST`), `/{id}` (`GET`, `PUT` for drafts), `/{id}/submit`, `/cancel` (needs `reason`), `/receipts` †, `/payments` † | Purchasing. Lines are `{ingredient_id, quantity, unit, price}` with the price per chosen unit; a receipt lists `{ingredient_id, quantity, unit}` for what arrived |
-| `CRUD /expense-categories`, `/branches/{b}/expenses`, `/{id}/approve`, `/reject` | Expenses |
+| `CRUD /expense-categories` (no `show`) | Kinds of spending: read by anyone who records expenses, kept by owners and admins; deleting is a soft delete |
+| `/branches/{b}/expenses` (`GET ?status=`, `POST` †), `/{id}` (`GET`, `PUT`, `DELETE`, pending only), `/{id}/approve`, `/reject` (needs `note`) | Expenses |
+| `POST /branches/{b}/expenses/{id}/attachments` (multipart `file`), `GET`/`DELETE …/attachments/{file}` | Receipts: jpg, png, webp or pdf up to 5 MB, five per expense, stored on the private disk and streamed only through this authorized route |
 | `CRUD /branches/{b}/incomes` | Other income |
 | `/branches/{b}/shifts` (`GET ?from&to`, `POST`, `PUT /{id}`, `DELETE /{id}`), `/shifts/staff` | Shift plan. Times are the branch's wall clock (`date`, `start_time`, `end_time`; an end earlier than the start runs past midnight). Managers see everyone; other staff see only their own |
 | `/branches/{b}/attendance` (`GET ?from&to&employee_id`), `/attendance/mine`, `POST /attendance/clock-in`, `/clock-out`, `PUT /attendance/{id}` | Attendance. `mine` is the clock screen (open record plus the next 7 days of shifts); `PUT` is a manager's correction and needs a `reason` |

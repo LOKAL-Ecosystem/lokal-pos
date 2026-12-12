@@ -7,6 +7,8 @@ use App\Domain\Catalog\Models\Modifier;
 use App\Domain\Catalog\Models\ModifierGroup;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
+use App\Domain\Finance\Models\Expense;
+use App\Domain\Finance\Models\ExpenseCategory;
 use App\Domain\Identity\Models\Branch;
 use App\Domain\Identity\Models\Employee;
 use App\Domain\Identity\Models\User;
@@ -81,6 +83,7 @@ class AppServiceProvider extends ServiceProvider
             'refund' => Refund::class,
             'stock_transfer' => StockTransfer::class,
             'goods_receipt' => GoodsReceipt::class,
+            'expense' => Expense::class,
         ]);
 
         $scoped = [
@@ -94,6 +97,7 @@ class AppServiceProvider extends ServiceProvider
             'modifier' => Modifier::class,
             'ingredient' => Ingredient::class,
             'supplier' => Supplier::class,
+            'expenseCategory' => ExpenseCategory::class,
         ];
 
         foreach ($scoped as $parameter => $model) {

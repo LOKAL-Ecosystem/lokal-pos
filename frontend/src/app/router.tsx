@@ -192,6 +192,36 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/expenses',
+                        element: page(
+                            () => import('@/features/expenses/ExpensesPage'),
+                        ),
+                    },
+                    {
+                        path: '/expenses/new',
+                        element: page(
+                            () => import('@/features/expenses/ExpenseFormPage'),
+                        ),
+                    },
+                    {
+                        path: '/expenses/categories',
+                        element: page(
+                            () => import('@/features/expenses/CategoriesPage'),
+                        ),
+                    },
+                    {
+                        path: '/expenses/:id',
+                        element: page(
+                            () => import('@/features/expenses/ExpenseDetailPage'),
+                        ),
+                    },
+                    {
+                        path: '/expenses/:id/edit',
+                        element: page(
+                            () => import('@/features/expenses/ExpenseFormPage'),
+                        ),
+                    },
+                    {
                         path: '/stock',
                         element: page(
                             () => import('@/features/inventory/StockPage'),
