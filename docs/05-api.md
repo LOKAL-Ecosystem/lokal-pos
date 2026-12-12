@@ -76,8 +76,8 @@ Planned, not built (the kitchen polls instead): broadcast channel `private-branc
 
 | Endpoint | Purpose |
 |---|---|
-| `CRUD /suppliers` | Suppliers |
-| `/branches/{b}/purchase-orders` + `/{id}/submit`, `/cancel`, `/receipts` †, `/payments` † | Purchasing |
+| `CRUD /suppliers` (no `show`) | Suppliers; delete is a soft delete, refused (409) while an order is running |
+| `/branches/{b}/purchase-orders` (`GET` with `?status=`, `POST`), `/{id}` (`GET`, `PUT` for drafts), `/{id}/submit`, `/cancel` (needs `reason`), `/receipts` †, `/payments` † | Purchasing. Lines are `{ingredient_id, quantity, unit, price}` with the price per chosen unit; a receipt lists `{ingredient_id, quantity, unit}` for what arrived |
 | `CRUD /expense-categories`, `/branches/{b}/expenses`, `/{id}/approve`, `/reject` | Expenses |
 | `CRUD /branches/{b}/incomes` | Other income |
 | `CRUD /branches/{b}/shifts`; `POST /attendance/clock-in`, `/clock-out` | Workforce |

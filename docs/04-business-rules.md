@@ -112,6 +112,12 @@ Void and refund need an authorized approver and a reason. The approver chooses p
   - The sender may ship less than asked, never more, and never more than it holds (unless the branch allows negative stock). The receiver is valued at the sender's average cost at the moment of shipping.
   - A short receipt needs a note. The difference is **lost in transit**: it stays out of the sender's stock and never reaches the receiver, and is visible on the transfer as `shipped − received` at the sender's unit cost. The financial reports of phase 5 count it with inventory losses.
 - Purchase orders: `draft → ordered → partially_received → received`, or `cancelled`. Stock changes only through goods receipts.
+  - One permission, `purchasing.manage` (owner, admin, manager), covers suppliers, orders, receiving and paying. A manager works only in their own branches; suppliers belong to the business.
+  - A draft may be edited freely. Sending it (`ordered`) freezes it. It can be cancelled only while nothing has been received or paid; after that it runs to `received`.
+  - Lines are priced as the supplier quotes them (per kg, per litre, per piece) and stored per base unit at six decimals; a line total is quantity × unit cost rounded to cents, and the order total is the sum of lines.
+  - Goods may arrive in several deliveries. Each receipt may not exceed what is still due (no over-receipt), takes a number `GR-…`, and posts a `purchase` movement at the **order's** unit cost, which re-blends the branch's moving average cost.
+  - Payments may be made in instalments once the order is sent, even before goods arrive, and never beyond the total: `unpaid → partial → paid`. They are recorded against the order only; there is no cash-drawer link. Supplier payables and the cash flow report arrive in phase 5.
+  - Receiving and paying take an `Idempotency-Key`; the same key and body replays the first result, a different body under the same key is a 409. Each step locks the order first, so two devices cannot receive or pay the same amount twice.
 
 ## 4.6a Recipes and theoretical cost
 

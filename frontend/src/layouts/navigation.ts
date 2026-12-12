@@ -4,6 +4,7 @@ import {
     Coffee,
     LayoutDashboard,
     Package,
+    Truck,
     type LucideIcon,
     ShieldCheck,
     ShoppingCart,
@@ -58,6 +59,12 @@ export const navigation: NavItem[] = [
         label: 'Stok',
         icon: Package,
         permissions: ['inventory.view'],
+    },
+    {
+        to: '/purchasing',
+        label: 'Pembelian',
+        icon: Truck,
+        permissions: ['purchasing.manage'],
     },
     {
         to: '/branches',

@@ -13,6 +13,10 @@ class DocumentNumber
 
     public const RECEIPT = 'receipt';
 
+    public const PURCHASE = 'purchase';
+
+    public const GOODS_RECEIPT = 'goods_receipt';
+
     /** Call inside the transaction that uses the number: it holds the lock. */
     public function next(Branch $branch, string $type, CarbonInterface $date): string
     {

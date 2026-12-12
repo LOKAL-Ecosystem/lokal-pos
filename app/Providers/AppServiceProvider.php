@@ -15,6 +15,8 @@ use App\Domain\Inventory\Models\StockAdjustment;
 use App\Domain\Inventory\Models\StockEntry;
 use App\Domain\Inventory\Models\StockOpname;
 use App\Domain\Inventory\Models\StockTransfer;
+use App\Domain\Purchasing\Models\GoodsReceipt;
+use App\Domain\Purchasing\Models\Supplier;
 use App\Domain\Sales\Models\Order;
 use App\Domain\Sales\Models\OrderChange;
 use App\Domain\Sales\Models\Refund;
@@ -78,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
             'order_change' => OrderChange::class,
             'refund' => Refund::class,
             'stock_transfer' => StockTransfer::class,
+            'goods_receipt' => GoodsReceipt::class,
         ]);
 
         $scoped = [
@@ -90,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
             'modifierGroup' => ModifierGroup::class,
             'modifier' => Modifier::class,
             'ingredient' => Ingredient::class,
+            'supplier' => Supplier::class,
         ];
 
         foreach ($scoped as $parameter => $model) {

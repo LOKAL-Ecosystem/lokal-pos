@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PasswordController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
 use App\Http\Controllers\Api\V1\RecipeController;
 use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\RoleController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\StockAdjustmentController;
 use App\Http\Controllers\Api\V1\StockOpnameController;
 use App\Http\Controllers\Api\V1\StockTransferController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +65,12 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
             ->only('index', 'store', 'show')->parameters(['stock-transfers' => 'stockTransfer'])->whereNumber('stockTransfer');
         foreach (['approve', 'reject', 'ship', 'receive'] as $step) {
             Route::post("stock-transfers/{stockTransfer}/{$step}", [StockTransferController::class, $step])->whereNumber('stockTransfer')->name("stock-transfers.{$step}");
+        }
+
+        Route::apiResource('purchase-orders', PurchaseOrderController::class)
+            ->only('index', 'store', 'show', 'update')->parameters(['purchase-orders' => 'purchaseOrder'])->whereNumber('purchaseOrder');
+        foreach (['submit', 'cancel', 'receipts', 'payments'] as $step) {
+            Route::post("purchase-orders/{purchaseOrder}/{$step}", [PurchaseOrderController::class, $step])->whereNumber('purchaseOrder')->name("purchase-orders.{$step}");
         }
 
         Route::apiResource('stock-opnames', StockOpnameController::class)
@@ -110,6 +118,7 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
     Route::put('modifiers/{modifier}/recipe', [RecipeController::class, 'updateModifier'])->name('modifiers.recipe');
 
     Route::apiResource('categories', CategoryController::class)->except('show');
+    Route::apiResource('suppliers', SupplierController::class)->except('show');
     Route::post('products/{product}/image', [ProductController::class, 'storeImage'])->name('products.image.store');
     Route::delete('products/{product}/image', [ProductController::class, 'destroyImage'])->name('products.image.destroy');
     Route::apiResource('products', ProductController::class);

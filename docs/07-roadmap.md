@@ -28,7 +28,7 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 ## Phase 4: Operations
 - **4a** (done) Kitchen display: queue, steps, rush flag, waiting timers. Polls every 5 seconds; WebSocket broadcast can replace it later without changing the screen.
 - **4b** (done) Stock transfers between branches: request, approve, ship, receive, shortfall as loss in transit.
-- **4c** Suppliers and purchasing.
+- **4c** (done) Suppliers and purchasing: orders, partial receiving at the agreed price, instalment payments.
 - **4d** Shift scheduling and attendance.
 
 ## Phase 5: Finance

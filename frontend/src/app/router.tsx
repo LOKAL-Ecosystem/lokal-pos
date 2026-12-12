@@ -144,6 +144,36 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/purchasing',
+                        element: page(
+                            () => import('@/features/purchasing/PurchaseOrdersPage'),
+                        ),
+                    },
+                    {
+                        path: '/purchasing/new',
+                        element: page(
+                            () => import('@/features/purchasing/PurchaseFormPage'),
+                        ),
+                    },
+                    {
+                        path: '/purchasing/suppliers',
+                        element: page(
+                            () => import('@/features/purchasing/SuppliersPage'),
+                        ),
+                    },
+                    {
+                        path: '/purchasing/:id',
+                        element: page(
+                            () => import('@/features/purchasing/PurchaseDetailPage'),
+                        ),
+                    },
+                    {
+                        path: '/purchasing/:id/edit',
+                        element: page(
+                            () => import('@/features/purchasing/PurchaseFormPage'),
+                        ),
+                    },
+                    {
                         path: '/stock',
                         element: page(
                             () => import('@/features/inventory/StockPage'),
