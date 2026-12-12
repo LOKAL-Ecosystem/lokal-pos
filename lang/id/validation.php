@@ -55,6 +55,7 @@ return [
         'cashier_discount_limit' => 'batas diskon kasir',
         'expected_total' => 'total',
         'dining_table_id' => 'meja',
+        'from_branch_id' => 'cabang pengirim',
         'date_from' => 'tanggal awal',
         'date_to' => 'tanggal akhir',
         'method' => 'metode pengembalian',

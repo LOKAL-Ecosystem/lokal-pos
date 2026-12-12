@@ -14,6 +14,7 @@ use App\Domain\Inventory\Models\Ingredient;
 use App\Domain\Inventory\Models\StockAdjustment;
 use App\Domain\Inventory\Models\StockEntry;
 use App\Domain\Inventory\Models\StockOpname;
+use App\Domain\Inventory\Models\StockTransfer;
 use App\Domain\Sales\Models\Order;
 use App\Domain\Sales\Models\OrderChange;
 use App\Domain\Sales\Models\Refund;
@@ -76,6 +77,7 @@ class AppServiceProvider extends ServiceProvider
             'order' => Order::class,
             'order_change' => OrderChange::class,
             'refund' => Refund::class,
+            'stock_transfer' => StockTransfer::class,
         ]);
 
         $scoped = [

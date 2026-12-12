@@ -157,6 +157,24 @@ export const router = createBrowserRouter([
                         ),
                     },
                     {
+                        path: '/stock/transfers',
+                        element: page(
+                            () => import('@/features/inventory/TransfersPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/transfers/new',
+                        element: page(
+                            () => import('@/features/inventory/TransferFormPage'),
+                        ),
+                    },
+                    {
+                        path: '/stock/transfers/:id',
+                        element: page(
+                            () => import('@/features/inventory/TransferDetailPage'),
+                        ),
+                    },
+                    {
                         path: '/stock/adjustments',
                         element: page(
                             () => import('@/features/inventory/AdjustmentsPage'),

@@ -44,7 +44,7 @@ Base path `/api/v1`. `{b}` = branch id; these routes require access to that bran
 | `POST /branches/{b}/stock-entries` † | Stock in, out, waste, expired |
 | `/branches/{b}/stock-adjustments` + `/{id}/approve`, `/reject` | Adjustments |
 | `/branches/{b}/stock-opnames` + `/{id}/items`, `/submit`, `/approve`, `/cancel` | Opname |
-| `/stock-transfers` + `/{id}/approve`, `/reject`, `/ship` †, `/receive` † | Transfers |
+| `/branches/{b}/stock-transfers` (`GET`, `POST`), `/{id}`, `/{id}/approve`, `/reject`, `/ship`, `/receive`, `/sources` | Transfers, under the branch whose screen it is: `POST` asks for stock *into* `{b}` from `from_branch_id`; approve, reject and ship are for the sending branch, receive for the receiving one; a list shows both directions |
 
 ## 5.4 Sales and operations
 

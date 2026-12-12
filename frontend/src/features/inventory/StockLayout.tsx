@@ -10,6 +10,7 @@ export function StockTabs() {
     const tabs = [
         ['/stock', 'Stok'],
         ['/stock/movements', 'Kartu stok'],
+        ['/stock/transfers', 'Transfer'],
         ['/stock/adjustments', 'Penyesuaian'],
         ['/stock/opnames', 'Opname'],
         ...(can('catalog.manage') ? [['/stock/ingredients', 'Bahan baku']] : []),
@@ -68,6 +69,8 @@ const tones = {
     counting: ['badge-info', 'Dihitung'],
     submitted: ['badge-warning text-base-content', 'Menunggu'],
     approved: ['badge-success', 'Disetujui'],
+    shipped: ['badge-info', 'Dikirim'],
+    received: ['badge-success', 'Diterima'],
     rejected: ['badge-error', 'Ditolak'],
     cancelled: ['badge-neutral', 'Dibatalkan'],
 } as const;

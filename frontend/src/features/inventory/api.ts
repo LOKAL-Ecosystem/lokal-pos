@@ -80,6 +80,36 @@ export type Opname = {
     }[];
 };
 
+export type Transfer = {
+    id: number;
+    status: 'pending' | 'approved' | 'shipped' | 'received' | 'rejected';
+    /** Seen from the branch whose screen it is. */
+    direction: 'incoming' | 'outgoing';
+    from: string;
+    to: string;
+    note: string | null;
+    requested_by: string;
+    created_at: string;
+    decision_note: string | null;
+    shipped_at: string | null;
+    received_at: string | null;
+    receive_note: string | null;
+    items: {
+        ingredient_id: number;
+        name: string;
+        unit: string;
+        requested: string;
+        shipped: string | null;
+        received: string | null;
+        lost: string | null;
+    }[];
+};
+
+export type TransferDetail = {
+    data: Transfer;
+    can: { approve: boolean; reject: boolean; ship: boolean; receive: boolean };
+};
+
 export type AdjustmentDetail = {
     data: Adjustment;
     can: { approve: boolean; reject: boolean };
@@ -105,6 +135,8 @@ function useStockMutation<TInput, TResult>(
                     'inventory',
                     'movements',
                     'adjustments',
+                    'transfers',
+                    'transfer',
                     'adjustment',
                     'opnames',
                     'opname',
@@ -263,5 +295,65 @@ export function useOpnameStep(branchId: number, id: number) {
                 await api('POST', `${url}/${input.step}`);
             }
         },
+    );
+}
+
+export function useTransfers(branchId: number, page: number) {
+    return useQuery({
+        queryKey: ['transfers', branchId, page],
+        queryFn: () =>
+            api<Paginated<Transfer>>(
+                'GET',
+                `${branch(branchId)}/stock-transfers?page=${page}`,
+            ),
+        placeholderData: keepPreviousData,
+    });
+}
+
+export function useTransfer(branchId: number, id: number) {
+    return useQuery({
+        queryKey: ['transfer', branchId, id],
+        queryFn: () =>
+            api<TransferDetail>(
+                'GET',
+                `${branch(branchId)}/stock-transfers/${id}`,
+            ),
+    });
+}
+
+export function useTransferSources(branchId: number) {
+    return useQuery({
+        queryKey: ['transfers', branchId, 'sources'],
+        queryFn: async () =>
+            (
+                await api<{ data: { id: number; name: string }[] }>(
+                    'GET',
+                    `${branch(branchId)}/stock-transfers/sources`,
+                )
+            ).data,
+    });
+}
+
+export function useRequestTransfer(branchId: number) {
+    return useStockMutation((body: unknown) =>
+        api<{ data: Transfer }>(
+            'POST',
+            `${branch(branchId)}/stock-transfers`,
+            body,
+        ),
+    );
+}
+
+export function useTransferStep(branchId: number, id: number) {
+    return useStockMutation(
+        (input: {
+            step: 'approve' | 'reject' | 'ship' | 'receive';
+            body?: unknown;
+        }) =>
+            api(
+                'POST',
+                `${branch(branchId)}/stock-transfers/${id}/${input.step}`,
+                input.body,
+            ),
     );
 }

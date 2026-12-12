@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\StockAdjustmentController;
 use App\Http\Controllers\Api\V1\StockOpnameController;
+use App\Http\Controllers\Api\V1\StockTransferController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +57,13 @@ Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (
             ->only('index', 'store', 'show')->parameters(['stock-adjustments' => 'stockAdjustment']);
         Route::post('stock-adjustments/{stockAdjustment}/approve', [StockAdjustmentController::class, 'approve'])->name('stock-adjustments.approve');
         Route::post('stock-adjustments/{stockAdjustment}/reject', [StockAdjustmentController::class, 'reject'])->name('stock-adjustments.reject');
+
+        Route::get('stock-transfers/sources', [StockTransferController::class, 'sources'])->name('stock-transfers.sources');
+        Route::apiResource('stock-transfers', StockTransferController::class)
+            ->only('index', 'store', 'show')->parameters(['stock-transfers' => 'stockTransfer'])->whereNumber('stockTransfer');
+        foreach (['approve', 'reject', 'ship', 'receive'] as $step) {
+            Route::post("stock-transfers/{stockTransfer}/{$step}", [StockTransferController::class, $step])->whereNumber('stockTransfer')->name("stock-transfers.{$step}");
+        }
 
         Route::apiResource('stock-opnames', StockOpnameController::class)
             ->only('index', 'store', 'show')->parameters(['stock-opnames' => 'stockOpname']);

@@ -107,7 +107,10 @@ Void and refund need an authorized approver and a reason. The approver chooses p
 - One open opname per branch. Whoever submits it cannot approve it, and the same holds for adjustments, except for the owner.
 - Adjustments are requested, then approved; stock changes on approval.
 - Opname captures system quantity when counting starts; approval posts the difference as a movement, so sales made during counting are not lost.
-- Transfers: `pending → approved → shipped → received`, or `rejected`. Stock leaves the source at **shipped** and arrives at **received**; in between it is in transit. Short receipts are recorded as a discrepancy with a reason.
+- Transfers: `pending → approved → shipped → received`, or `rejected`. Stock leaves the source at **shipped** and arrives at **received**; in between it is in transit.
+  - The branch that needs stock asks (`inventory.manage` there); the branch that holds it approves or rejects (`inventory.approve`, not the requester unless owner) and ships (`inventory.manage`). The receiving branch confirms what arrived. Each step locks the transfer and checks its status, so a repeated click acts once (409 after).
+  - The sender may ship less than asked, never more, and never more than it holds (unless the branch allows negative stock). The receiver is valued at the sender's average cost at the moment of shipping.
+  - A short receipt needs a note. The difference is **lost in transit**: it stays out of the sender's stock and never reaches the receiver, and is visible on the transfer as `shipped − received` at the sender's unit cost. The financial reports of phase 5 count it with inventory losses.
 - Purchase orders: `draft → ordered → partially_received → received`, or `cancelled`. Stock changes only through goods receipts.
 
 ## 4.6a Recipes and theoretical cost
