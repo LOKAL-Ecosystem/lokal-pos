@@ -8,6 +8,7 @@ import {
     row,
     sees,
     signIn,
+    swal,
     watchSessions,
 } from './support';
 
@@ -142,10 +143,7 @@ test('income can be changed and withdrawn', async () => {
     await row(manager, 'Sewa tempat bazar')
         .getByRole('button', { name: 'Hapus' })
         .click();
-    await manager
-        .locator('dialog[open]')
-        .getByRole('button', { name: 'Hapus' })
-        .click();
+    await swal(manager).getByRole('button', { name: 'Hapus' }).click();
     await sees(manager, 'Pemasukan dihapus.');
     await sees(manager, 'Belum ada pemasukan lain');
 });

@@ -1,55 +1,87 @@
+import Swal from 'sweetalert2';
 import { type ReactNode, useEffect, useRef } from 'react';
+import { type Tone, textOf } from '@/lib/alert';
 
 type Props = {
     open: boolean;
     title: string;
-    children: ReactNode;
+    /** The question, as plain words. */
+    children?: ReactNode;
     confirmLabel: string;
     pending?: boolean;
+    tone?: Tone;
     onConfirm: () => void;
     onClose: () => void;
 };
 
-/** A native dialog: focus is trapped and Escape closes it. */
+/**
+ * Asks before something that cannot be taken back. It shows a SweetAlert2
+ * dialog while `open` is true; after Confirm it waits with a spinner until
+ * the caller sets `open` to false (or a failure message replaces it).
+ */
 export function ConfirmDialog(props: Props) {
-    const ref = useRef<HTMLDialogElement>(null);
+    const latest = useRef(props);
 
     useEffect(() => {
-        const dialog = ref.current;
+        latest.current = props;
+    });
 
-        if (props.open && !dialog?.open) {
-            dialog?.showModal();
-        } else if (!props.open && dialog?.open) {
-            dialog.close();
+    useEffect(() => {
+        if (!props.open) {
+            return;
         }
+
+        let owned = true;
+        const {
+            title,
+            children,
+            confirmLabel,
+            tone = 'danger',
+        } = latest.current;
+
+        void Swal.fire({
+            title,
+            text: textOf(children),
+            icon: tone === 'danger' ? 'warning' : 'question',
+            buttonsStyling: false,
+            reverseButtons: true,
+            showCancelButton: true,
+            cancelButtonText: 'Batal',
+            confirmButtonText: confirmLabel,
+            focusCancel: tone === 'danger',
+            showLoaderOnConfirm: true,
+            allowOutsideClick: () => !Swal.isLoading(),
+            allowEscapeKey: () => !Swal.isLoading(),
+            customClass: {
+                popup: 'lokal-swal',
+                title: 'lokal-swal-title',
+                htmlContainer: 'lokal-swal-text',
+                actions: 'lokal-swal-actions',
+                confirmButton:
+                    tone === 'danger' ? 'btn btn-error' : 'btn btn-neutral',
+                cancelButton: 'btn btn-outline',
+            },
+            // Stays open and busy until the caller closes it.
+            preConfirm: () => {
+                latest.current.onConfirm();
+
+                return new Promise<never>(() => undefined);
+            },
+            didClose: () => {
+                if (owned) {
+                    latest.current.onClose();
+                }
+            },
+        });
+
+        return () => {
+            owned = false;
+
+            if (Swal.isVisible()) {
+                Swal.close();
+            }
+        };
     }, [props.open]);
 
-    return (
-        <dialog ref={ref} className="modal" onClose={props.onClose}>
-            <div className="modal-box max-w-md">
-                <h2 className="text-lg font-semibold">{props.title}</h2>
-                <div className="py-3 text-sm">{props.children}</div>
-                <div className="modal-action">
-                    <button
-                        type="button"
-                        className="btn btn-ghost"
-                        onClick={props.onClose}
-                    >
-                        Batal
-                    </button>
-                    <button
-                        type="button"
-                        className="btn btn-error"
-                        disabled={props.pending}
-                        onClick={props.onConfirm}
-                    >
-                        {props.pending && (
-                            <span className="loading loading-spinner loading-sm" />
-                        )}
-                        {props.confirmLabel}
-                    </button>
-                </div>
-            </div>
-        </dialog>
-    );
+    return null;
 }

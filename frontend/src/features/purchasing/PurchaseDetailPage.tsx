@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Field, SelectField } from '@/components/form/Field';
 import { SubmitButton } from '@/components/form/SubmitButton';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState, FormSkeleton } from '@/components/ui/States';
@@ -15,6 +14,7 @@ import {
     quantityInput,
     quantityMessage,
 } from '@/lib/quantity';
+import { askNote } from '@/lib/alert';
 import { toast } from '@/stores/toast';
 import { type PurchaseOrder, usePurchase, usePurchaseStep } from './api';
 import {
@@ -65,10 +65,23 @@ function Detail({
 }) {
     const step = usePurchaseStep(branchId, order.id);
     const [dialog, setDialog] = useState<'receive' | 'pay' | null>(null);
-    const [cancelling, setCancelling] = useState(false);
-    const [reason, setReason] = useState('');
     const { can } = order;
     const live = order.status !== 'draft' && order.status !== 'cancelled';
+
+    const cancel = async () => {
+        const reason = await askNote({
+            title: 'Batalkan pesanan?',
+            label: 'Alasan',
+            confirmLabel: 'Batalkan pesanan',
+        });
+
+        if (reason !== null) {
+            step.mutate(
+                { step: 'cancel', body: { reason } },
+                { onSuccess: () => toast.success('Pesanan dibatalkan.') },
+            );
+        }
+    };
 
     return (
         <div className="max-w-3xl">
@@ -185,7 +198,7 @@ function Detail({
                     <button
                         type="button"
                         className="btn btn-ghost text-error"
-                        onClick={() => setCancelling(true)}
+                        onClick={() => void cancel()}
                     >
                         Batalkan
                     </button>
@@ -265,31 +278,6 @@ function Detail({
                     />
                 )}
             </Dialog>
-            <ConfirmDialog
-                open={cancelling}
-                title="Batalkan pesanan?"
-                confirmLabel="Batalkan pesanan"
-                pending={step.isPending}
-                onClose={() => setCancelling(false)}
-                onConfirm={() =>
-                    step.mutate(
-                        { step: 'cancel', body: { reason: reason.trim() } },
-                        {
-                            onSuccess: () => {
-                                toast.success('Pesanan dibatalkan.');
-                                setCancelling(false);
-                            },
-                        },
-                    )
-                }
-            >
-                <Field
-                    label="Alasan"
-                    maxLength={255}
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                />
-            </ConfirmDialog>
         </div>
     );
 }

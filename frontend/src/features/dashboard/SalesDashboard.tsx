@@ -1,5 +1,5 @@
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ColumnChart } from '@/components/charts/ColumnChart';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { LineChart } from '@/components/charts/LineChart';
@@ -14,6 +14,7 @@ import {
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
 import { methodNames } from '@/features/pos/api';
 import { dayLabel, shortDay } from '@/lib/date';
+import { useStaggerIn } from '@/lib/motion';
 import { rupiah } from '@/lib/money';
 import { useSelectedBranch } from '@/stores/branch';
 import {
@@ -32,6 +33,9 @@ const quick = [
     ['7 hari', 6, 0],
     ['30 hari', 29, 0],
 ] as const;
+
+/** Pastel tiles for the headline figures, beside the white cards below. */
+const tints = ['tint-teal', 'tint-rose', 'tint-orange', 'tint-coral'];
 
 export function SalesDashboard() {
     const branch = useSelectedBranch();
@@ -145,6 +149,10 @@ function Figures({
     busy: boolean;
     perBranch: boolean;
 }) {
+    // The headline tiles rise in once, when the first numbers land.
+    const tilesRef = useRef<HTMLDListElement>(null);
+    useStaggerIn(tilesRef, '[data-tile]', true);
+
     const tiles: [string, string, number, number | undefined][] = [
         [
             'Penjualan bersih',
@@ -180,16 +188,18 @@ function Figures({
     return (
         <>
             <dl
+                ref={tilesRef}
                 aria-label="Ringkasan"
                 className={`grid grid-cols-2 gap-3 lg:grid-cols-4 ${busy ? 'opacity-60' : ''}`}
             >
-                {tiles.map(([label, value, current, previous]) => (
+                {tiles.map(([label, value, current, previous], index) => (
                     <div
                         key={label}
-                        className="border-base-300 bg-base-100 rounded-box border p-4"
+                        data-tile
+                        className={`tint-card p-5 ${tints[index % tints.length]}`}
                     >
                         <dt className="text-sm">{label}</dt>
-                        <dd className="mt-1 text-xl font-semibold break-words sm:text-2xl">
+                        <dd className="mt-1 text-xl font-medium break-words sm:text-2xl">
                             {value}
                         </dd>
                         <Delta current={current} previous={previous} />

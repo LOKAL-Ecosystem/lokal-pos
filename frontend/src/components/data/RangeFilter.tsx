@@ -43,7 +43,11 @@ export function RangeFilter({
         <div
             className={`flex flex-wrap items-end gap-3 ${spaced ? 'mb-6' : ''}`}
         >
-            <div className="join" role="group" aria-label="Rentang cepat">
+            <div
+                className="join max-sm:w-full"
+                role="group"
+                aria-label="Rentang cepat"
+            >
                 {quick.map(([label, from, to]) => {
                     const active =
                         range.from === dateIn(from) && range.to === dateIn(to);
@@ -53,7 +57,7 @@ export function RangeFilter({
                             key={label}
                             type="button"
                             aria-pressed={active}
-                            className={`btn join-item ${active ? 'btn-primary' : ''}`}
+                            className={`btn join-item max-sm:flex-1 max-sm:px-2 ${active ? 'btn-primary' : ''}`}
                             onClick={() =>
                                 onChange({ from: dateIn(from), to: dateIn(to) })
                             }

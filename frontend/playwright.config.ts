@@ -7,15 +7,15 @@ export default defineConfig({
     // Every file resets the one database.
     workers: 1,
     forbidOnly: Boolean(process.env.CI),
-    reporter: process.env.CI
-        ? [['list'], ['html', { open: 'never' }]]
-        : 'list',
+    reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
     use: {
         baseURL: webUrl,
         // Windows already has Edge; elsewhere use Playwright's Chromium.
         channel:
             process.env.PLAYWRIGHT_CHANNEL ??
             (process.platform === 'win32' ? 'msedge' : undefined),
+        // Tests check what the screen says, not how it arrives; motion is off.
+        reducedMotion: 'reduce',
         actionTimeout: 10_000,
         timezoneId: 'Asia/Jakarta',
         trace: 'retain-on-failure',

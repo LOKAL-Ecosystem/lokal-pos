@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { Field } from '@/components/form/Field';
 import { SubmitButton } from '@/components/form/SubmitButton';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState, FormSkeleton } from '@/components/ui/States';
@@ -14,6 +13,7 @@ import {
     quantityInput,
     quantityMessage,
 } from '@/lib/quantity';
+import { askNote } from '@/lib/alert';
 import { toast } from '@/stores/toast';
 import {
     type Transfer,
@@ -63,11 +63,24 @@ function Detail({
     detail: TransferDetail;
 }) {
     const step = useTransferStep(branchId, data.id);
-    const [rejecting, setRejecting] = useState(false);
     const [counting, setCounting] = useState<'ship' | 'receive' | null>(null);
-    const [note, setNote] = useState('');
     const shipped = data.status === 'shipped' || data.status === 'received';
     const lost = data.items.some((i) => Number(i.lost ?? 0) > 0);
+
+    const reject = async () => {
+        const note = await askNote({
+            title: 'Tolak permintaan?',
+            label: 'Alasan penolakan',
+            confirmLabel: 'Tolak',
+        });
+
+        if (note !== null) {
+            step.mutate(
+                { step: 'reject', body: { note } },
+                { onSuccess: () => toast.success('Permintaan ditolak.') },
+            );
+        }
+    };
 
     return (
         <div className="max-w-2xl">
@@ -188,7 +201,7 @@ function Detail({
                     <button
                         type="button"
                         className="btn btn-ghost text-error"
-                        onClick={() => setRejecting(true)}
+                        onClick={() => void reject()}
                     >
                         Tolak
                     </button>
@@ -221,32 +234,6 @@ function Detail({
                     />
                 )}
             </Dialog>
-
-            <ConfirmDialog
-                open={rejecting}
-                title="Tolak permintaan?"
-                confirmLabel="Tolak"
-                pending={step.isPending}
-                onClose={() => setRejecting(false)}
-                onConfirm={() =>
-                    step.mutate(
-                        { step: 'reject', body: { note: note.trim() } },
-                        {
-                            onSuccess: () => {
-                                toast.success('Permintaan ditolak.');
-                                setRejecting(false);
-                            },
-                        },
-                    )
-                }
-            >
-                <Field
-                    label="Alasan penolakan"
-                    maxLength={255}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                />
-            </ConfirmDialog>
         </div>
     );
 }

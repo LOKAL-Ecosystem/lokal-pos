@@ -1,7 +1,8 @@
 import { Flag } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
 import { orderTypes } from '@/features/pos/cart';
+import { useNewArrivals } from '@/lib/motion';
 import { useCan } from '@/lib/permissions';
 import { toast } from '@/stores/toast';
 import { useSelectedBranch } from '@/stores/branch';
@@ -83,6 +84,13 @@ function Queue({ branchId }: { branchId: number }) {
         [query.data],
     );
 
+    // A ticket that was not here a moment ago glows once, so it is not missed.
+    const board = useRef<HTMLDivElement>(null);
+    useNewArrivals(
+        board,
+        query.data?.data.map((order) => order.id),
+    );
+
     if (query.error && !query.data) {
         return (
             <ErrorState error={query.error} onRetry={() => query.refetch()} />
@@ -111,7 +119,7 @@ function Queue({ branchId }: { branchId: number }) {
     };
 
     return (
-        <div className="flex-1 overflow-y-auto p-4 md:p-6">
+        <div ref={board} className="flex-1 overflow-y-auto p-4 md:p-6">
             <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                 <h1 className="text-2xl font-semibold">Dapur</h1>
                 {query.isError && (
@@ -201,6 +209,7 @@ function Ticket({
     return (
         <article
             aria-label={where || order.order_number}
+            data-ticket={order.id}
             className={`rounded-box border p-3 ${late ? 'border-error' : slow ? 'border-warning' : 'border-base-300'} bg-base-100`}
         >
             <header className="flex items-start justify-between gap-2">
@@ -232,9 +241,7 @@ function Ticket({
 
             <div className="mt-1 flex flex-wrap gap-1">
                 {order.priority && (
-                    <span className="badge badge-warning">
-                        Prioritas
-                    </span>
+                    <span className="badge badge-warning">Prioritas</span>
                 )}
                 {!order.paid && (
                     <span className="badge badge-soft badge-neutral">

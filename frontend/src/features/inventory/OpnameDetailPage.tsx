@@ -290,6 +290,7 @@ function Count({
                 confirmLabel={
                     confirming === 'approve' ? 'Setujui' : 'Batalkan opname'
                 }
+                tone={confirming === 'approve' ? 'primary' : 'danger'}
                 pending={step.isPending}
                 onClose={() => setConfirming(null)}
                 onConfirm={() =>

@@ -21,7 +21,11 @@ export function BranchSelector() {
 
     return (
         <label className="select w-full max-w-64">
-            <Store className="size-4 shrink-0" aria-hidden />
+            {/* Above the select, whose own box reaches back over this icon. */}
+            <Store
+                className="pointer-events-none relative z-10 size-4 shrink-0"
+                aria-hidden
+            />
             <select
                 aria-label="Pilih cabang"
                 value={selected?.id ?? ''}

@@ -204,13 +204,13 @@ test('a manager prices their own branch on a phone', async () => {
 test('the other branch keeps the central price', async () => {
     await owner.goto('/menu');
     await sees(owner, 'Pilih satu cabang');
-    await owner.getByLabel('Pilih cabang').selectOption({ label: 'Cabang Dago' });
+    await owner
+        .getByLabel('Pilih cabang')
+        .selectOption({ label: 'Cabang Dago' });
     await expect(
         field(owner, 'Harga cabang untuk Es Kopi Susu Reguler'),
     ).toHaveValue('');
-    await expect(
-        owner.getByLabel('Americano Reguler tersedia'),
-    ).toBeChecked();
+    await expect(owner.getByLabel('Americano Reguler tersedia')).toBeChecked();
 });
 
 test('a deleted product leaves the list', async () => {

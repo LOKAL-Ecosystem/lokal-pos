@@ -9,6 +9,7 @@ import {
     row,
     sees,
     signIn,
+    swal,
     watchSessions,
 } from './support';
 
@@ -120,8 +121,10 @@ test('a rejection carries its reason', async () => {
     await owner.goto('/expenses');
     await owner.getByRole('link', { name: 'Pulsa token' }).click();
     await button(owner, 'Tolak').click();
-    const dialog = owner.locator('dialog[open]');
-    await dialog.getByLabel('Alasan penolakan').fill('Tanpa nota');
+    const dialog = swal(owner);
+    await dialog
+        .getByRole('textbox', { name: 'Alasan penolakan' })
+        .fill('Tanpa nota');
     await dialog.getByRole('button', { name: 'Tolak' }).click();
     await sees(owner, 'Pengeluaran ditolak.');
 

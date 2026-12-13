@@ -1,4 +1,17 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/noto-sans';
+
+/*
+ * The look follows DESIGN.md: a white canvas, black pill buttons, hairline
+ * borders, pastel tint cards, and canary yellow kept for the wordmark and
+ * small tag chips. Roobert PRO is a licensed face that is not shipped here;
+ * it is used when installed, and Noto Sans (self-hosted) carries the rest.
+ */
+@theme {
+    --font-sans:
+        'Roobert PRO', 'Noto Sans Variable', 'Noto Sans', -apple-system,
+        BlinkMacSystemFont, sans-serif;
+}
 
 @plugin 'daisyui' {
     themes: false;
@@ -9,48 +22,63 @@
     default: true;
     color-scheme: light;
 
-    --color-primary: #6f4e37;
+    /* Black is the action colour: primary buttons, the active menu pill. */
+    --color-primary: #1c1c1e;
     --color-primary-content: #ffffff;
-    --color-secondary: #f5f0e8;
-    --color-secondary-content: #292524;
-    --color-accent: #c77b55;
-    /* Charcoal on terracotta keeps text readable. */
-    --color-accent-content: #1c1917;
-    --color-neutral: #292524;
-    --color-neutral-content: #fafaf8;
-    --color-base-100: #fafaf8;
-    --color-base-200: #f5f0e8;
-    --color-base-300: #e7e0d5;
-    --color-base-content: #292524;
-    --color-info: #0369a1;
+    --color-secondary: #4262ff;
+    --color-secondary-content: #ffffff;
+    /* Canary yellow: wordmark and tag chips only. */
+    --color-accent: #ffd02f;
+    --color-accent-content: #1c1c1e;
+    --color-neutral: #2c2c34;
+    --color-neutral-content: #ffffff;
+    --color-base-100: #ffffff;
+    --color-base-200: #f7f8fa;
+    --color-base-300: #e0e2e8;
+    --color-base-content: #1c1c1e;
+    --color-info: #4262ff;
     --color-info-content: #ffffff;
-    --color-success: #15803d;
+    /* Moss dark: readable as text on white and on its own tint. */
+    --color-success: #187574;
     --color-success-content: #ffffff;
-    --color-warning: #f59e0b;
-    --color-warning-content: #1c1917;
-    --color-error: #b91c1c;
+    --color-warning: #746019;
+    --color-warning-content: #ffffff;
+    --color-error: #b3261e;
     --color-error-content: #ffffff;
 
-    --radius-selector: 0.5rem;
+    --radius-selector: 0.25rem;
     --radius-field: 0.5rem;
-    --radius-box: 0.75rem;
+    --radius-box: 1rem;
+    /* Inputs and buttons stand 44px tall, the touch-target floor. */
+    --size-field: 0.275rem;
     --border: 1px;
     --depth: 0;
     --noise: 0;
 }
 
-/* Browser surfaces carry the brand too. */
+:root {
+    --hairline-soft: #eef0f3;
+    --hairline-strong: #c7cad5;
+    --slate: #555a6a;
+    --brand-blue: #4262ff;
+    --shadow-modal: 0 16px 48px -8px rgb(5 0 56 / 0.12);
+    --shadow-card: 0 4px 12px 0 rgb(5 0 56 / 0.06);
+}
+
+/* Browser surfaces carry the design too. */
 @layer base {
     body {
-        caret-color: var(--color-primary);
+        caret-color: var(--brand-blue);
+        font-size: 1rem;
+        line-height: 1.5;
     }
 
     ::selection {
-        background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+        background: color-mix(in oklab, var(--brand-blue) 25%, transparent);
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-primary);
+        outline: 2px solid var(--brand-blue);
         outline-offset: 2px;
     }
 
@@ -59,7 +87,8 @@
     }
 
     h1,
-    h2 {
+    h2,
+    h3 {
         text-wrap: balance;
     }
 
@@ -68,9 +97,344 @@
     }
 }
 
-/* The library's 60% header tint falls short of 4.5:1 on this background. */
+/* One weight scale: 400 for text, 500 for headings, 600 for chips. */
+h1.font-semibold,
+h2.font-semibold,
+h3.font-semibold,
+h4.font-semibold {
+    font-weight: 500;
+}
+
+h1.font-semibold,
+.page-title {
+    letter-spacing: -0.5px;
+}
+
+/* ---- Buttons: pills, with a flatter ghost ------------------------------- */
+.btn {
+    --btn-p: 1.5rem;
+    border-radius: 9999px;
+    font-weight: 500;
+}
+
+.btn-sm {
+    --btn-p: 1rem;
+}
+
+.btn-xs {
+    --btn-p: 0.75rem;
+}
+
+.btn-ghost {
+    border-radius: 0.5rem;
+}
+
+.btn-square,
+.btn-circle {
+    border-radius: 9999px;
+}
+
+/* A button with no colour is the outlined secondary pill. */
+.btn:not(
+    .btn-primary,
+    .btn-neutral,
+    .btn-error,
+    .btn-success,
+    .btn-info,
+    .btn-accent,
+    .btn-ghost,
+    .btn-link
+) {
+    background-color: transparent;
+    border-color: var(--hairline-strong);
+}
+
+.btn-primary:disabled,
+.btn-primary[disabled] {
+    background-color: var(--color-base-300);
+    color: #6b6f7e;
+}
+
+/* ---- Fields ------------------------------------------------------------- */
+.input,
+.select,
+.textarea {
+    border-color: var(--hairline-strong);
+}
+
+.input:focus,
+.input:focus-within,
+.select:focus,
+.textarea:focus {
+    --input-color: var(--brand-blue);
+    border-color: var(--brand-blue);
+}
+
+/* ---- Pills: tabs, badges, the menu -------------------------------------- */
+.badge {
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    padding-inline: 0.625rem;
+}
+
+.tabs-box,
+.tabs-box .tab {
+    border-radius: 9999px;
+}
+
+.menu :where(li > a, li > button) {
+    border-radius: 9999px;
+}
+
+/* Tag chips from DESIGN.md: pale tint, deep text, never saturated fills. */
+.badge-soft.badge-success {
+    background-color: #c3faf5;
+    color: #187574;
+    border-color: transparent;
+}
+
+.badge-soft.badge-warning {
+    background-color: #fff8e0;
+    color: #746019;
+    border-color: transparent;
+}
+
+.badge-soft.badge-error {
+    background-color: #ffc6c6;
+    color: #600000;
+    border-color: transparent;
+}
+
+.badge-soft.badge-info {
+    background-color: #f5f3ff;
+    color: #2a41b6;
+    border-color: transparent;
+}
+
+.badge-soft.badge-neutral {
+    background-color: var(--color-base-200);
+    color: var(--slate);
+    border-color: var(--color-base-300);
+}
+
+/* ---- In-page banners (not popups: they stay while a form is filled) ----- */
+.alert {
+    border-radius: 0.75rem;
+    box-shadow: none;
+}
+
+.alert-error {
+    background-color: #fbd4d4;
+    border-color: #e3c5c5;
+    color: #600000;
+}
+
+.alert-success {
+    background-color: #c3faf5;
+    border-color: transparent;
+    color: #187574;
+}
+
+.alert-warning {
+    background-color: #fff8e0;
+    border-color: transparent;
+    color: #746019;
+}
+
+.alert-info {
+    background-color: #f5f3ff;
+    border-color: transparent;
+    color: #2a41b6;
+}
+
+/* ---- Surfaces ----------------------------------------------------------- */
+.card-border {
+    border-color: var(--hairline-soft);
+}
+
+.modal-box {
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-modal);
+}
+
+.dropdown-content,
+.menu.dropdown-content {
+    box-shadow: var(--shadow-modal);
+    border: 1px solid var(--color-base-300);
+}
+
+/* Pastel tint cards: feature tiles beside the white ones. */
+.tint-teal {
+    background-color: #c3faf5;
+}
+
+.tint-rose {
+    background-color: #fde0f0;
+}
+
+.tint-coral {
+    background-color: #ffc6c6;
+}
+
+.tint-orange {
+    background-color: #ffe6cd;
+}
+
+.tint-card {
+    border-radius: 1.75rem;
+    color: #050038;
+}
+
+/* The library's 60% header tint falls short of 4.5:1. */
 .table thead th {
-    color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+    color: var(--slate);
+    font-weight: 600;
+}
+
+.table :where(tbody tr) {
+    border-color: var(--hairline-soft);
+}
+
+/* ---- SweetAlert2: the one place alerts are drawn ------------------------ */
+.swal2-container {
+    --swal2-background: #ffffff;
+    --swal2-color: #1c1c1e;
+    --swal2-border-radius: 1.25rem;
+    --swal2-width: 28rem;
+    --swal2-padding: 1.75rem 1.5rem 1.5rem;
+    --swal2-backdrop: rgb(28 28 30 / 0.45);
+    --swal2-outline: 2px solid #4262ff;
+    --swal2-confirm-button-border-radius: 9999px;
+    --swal2-cancel-button-border-radius: 9999px;
+    --swal2-input-border-radius: 0.5rem;
+    --swal2-input-border: 1px solid #c7cad5;
+    --swal2-input-focus-border: 1px solid #4262ff;
+    --swal2-input-focus-box-shadow: 0 0 0 2px #4262ff;
+    --swal2-validation-message-background: #fbd4d4;
+    --swal2-validation-message-color: #600000;
+    --swal2-close-button-color: #555a6a;
+    --swal2-timer-progress-bar-background: #c7cad5;
+    font-family: inherit;
+}
+
+.swal2-popup.lokal-swal {
+    box-shadow: var(--shadow-modal);
+    border: 1px solid var(--hairline-soft);
+}
+
+.swal2-popup .lokal-swal-title {
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.3;
+    padding-inline: 0;
+    color: #1c1c1e;
+}
+
+.swal2-popup .lokal-swal-text {
+    color: #555a6a;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    margin-top: 0.5rem;
+}
+
+.swal2-popup .lokal-swal-label {
+    color: #1c1c1e;
+    font-size: 0.875rem;
+    font-weight: 500;
+    justify-content: flex-start;
+}
+
+.swal2-popup .lokal-swal-actions {
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.swal2-popup .lokal-swal-actions .btn {
+    min-width: 7rem;
+}
+
+.swal2-popup .lokal-swal-validation {
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.swal2-popup .lokal-swal-close {
+    border-radius: 9999px;
+    color: #555a6a;
+}
+
+/* Toasts are small and sit at the top; a message never covers a form's buttons. */
+.swal2-popup.lokal-toast {
+    overflow: hidden;
+    border-radius: 9999px;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    width: auto;
+    max-width: min(32rem, calc(100vw - 2rem));
+    border: 1px solid var(--hairline-soft);
+    box-shadow: var(--shadow-modal);
+    background: #ffffff;
+    align-items: center;
+}
+
+/* The countdown is a hint, not a banner: a thin gray line inside the pill. */
+.swal2-popup.lokal-toast .swal2-timer-progress-bar {
+    height: 3px;
+}
+
+.swal2-popup.lokal-toast .lokal-toast-text {
+    margin: 0 0.5rem;
+    padding: 0;
+    color: #1c1c1e;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.swal2-popup.lokal-toast .swal2-icon {
+    margin: 0 0.25rem 0 0;
+    width: 1.75rem;
+    min-width: 1.75rem;
+    height: 1.75rem;
+}
+
+.swal2-popup.lokal-toast .swal2-close {
+    position: static;
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.5rem;
+    margin: 0 0 0 0.25rem;
+}
+
+/* Status colours of the toast icons follow the theme. */
+.swal2-icon.swal2-success {
+    border-color: #187574;
+    color: #187574;
+}
+
+.swal2-icon.swal2-success [class^='swal2-success-line'] {
+    background-color: #187574;
+}
+
+.swal2-icon.swal2-success .swal2-success-ring {
+    border-color: color-mix(in oklab, #187574 30%, transparent);
+}
+
+.swal2-icon.swal2-error {
+    border-color: #b3261e;
+    color: #b3261e;
+}
+
+.swal2-icon.swal2-error [class^='swal2-x-mark-line'] {
+    background-color: #b3261e;
+}
+
+.swal2-icon.swal2-warning,
+.swal2-icon.swal2-question {
+    border-color: #746019;
+    color: #746019;
 }
 
 /* Printing shows the receipt and nothing else. */
@@ -98,11 +462,11 @@
     }
 }
 
-/* Chart colours: the brand brown carries the data, everything else recedes. */
+/* Chart colours: one blue carries the data, everything else recedes. */
 :root {
-    --chart-1: #6f4e37;
-    --chart-muted: #8a8179;
-    --chart-ink: #57534e;
-    --chart-grid: #e7e0d5;
-    --chart-axis: #c9bfb1;
+    --chart-1: #4262ff;
+    --chart-muted: #a5a8b5;
+    --chart-ink: #555a6a;
+    --chart-grid: #e0e2e8;
+    --chart-axis: #c7cad5;
 }

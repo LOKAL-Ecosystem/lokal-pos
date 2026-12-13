@@ -1,8 +1,10 @@
-import { Coffee, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
-import { Suspense, useEffect, useState } from 'react';
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
+import { BrandMark } from '@/components/ui/BrandMark';
 import { FormSkeleton } from '@/components/ui/States';
 import { useMe } from '@/features/auth/api';
+import { useRouteEntrance } from '@/lib/motion';
 import { useCan } from '@/lib/permissions';
 import { useUiStore } from '@/stores/ui';
 import { BranchSelector } from './BranchSelector';
@@ -51,11 +53,9 @@ function Brand({ collapsed }: { collapsed: boolean }) {
         <div
             className={`border-base-300 flex h-16 items-center gap-2 border-b px-4 ${collapsed ? 'justify-center' : ''}`}
         >
-            <Coffee className="text-primary size-6 shrink-0" aria-hidden />
+            <BrandMark />
             <div className={collapsed ? 'sr-only' : 'min-w-0'}>
-                <p className="text-primary leading-tight font-semibold">
-                    Lokal POS
-                </p>
+                <p className="leading-tight font-medium">Lokal POS</p>
                 <p className="truncate text-xs">{me?.organization.name}</p>
             </div>
         </div>
@@ -67,6 +67,8 @@ export function DashboardLayout() {
     const toggle = useUiStore((s) => s.toggleSidebar);
     const [mobileOpen, setMobileOpen] = useState(false);
     const { pathname } = useLocation();
+    const page = useRef<HTMLDivElement>(null);
+    useRouteEntrance(page, pathname);
 
     // Following a link closes the mobile drawer.
     useEffect(() => setMobileOpen(false), [pathname]);
@@ -144,9 +146,11 @@ export function DashboardLayout() {
                     <UserMenu />
                 </header>
                 <main className="flex-1 p-4 md:p-8">
-                    <Suspense fallback={<FormSkeleton />}>
-                        <Outlet />
-                    </Suspense>
+                    <div ref={page}>
+                        <Suspense fallback={<FormSkeleton />}>
+                            <Outlet />
+                        </Suspense>
+                    </div>
                 </main>
             </div>
         </div>

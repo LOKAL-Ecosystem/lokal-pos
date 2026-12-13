@@ -78,7 +78,9 @@ test('employees get accounts, and the branch selector filters them', async () =>
     await owner.goto('/employees');
     const mayaLink = owner.getByRole('link', { name: 'Maya Lestari' });
     await expect(mayaLink).toBeVisible();
-    await owner.getByLabel('Pilih cabang').selectOption({ label: 'Cabang Dago' });
+    await owner
+        .getByLabel('Pilih cabang')
+        .selectOption({ label: 'Cabang Dago' });
     await expect(mayaLink).toHaveCount(0);
     await expect(
         owner.getByRole('link', { name: 'Budi Santoso' }),
@@ -101,7 +103,9 @@ test('a branch manager can be set', async () => {
 test('an invited manager sets a password and sees only their branch', async () => {
     const log = readFileSync(projectPath('storage/logs/laravel.log'), 'utf8');
     const token = [
-        ...log.matchAll(/reset-password\?token=([a-f0-9]+)&(?:amp;)?email=maya/g),
+        ...log.matchAll(
+            /reset-password\?token=([a-f0-9]+)&(?:amp;)?email=maya/g,
+        ),
     ].at(-1)?.[1];
     expect(token, 'password link in the mail log').toBeTruthy();
 
@@ -172,9 +176,9 @@ test('the menu works as a drawer on a phone', async ({ browser }) => {
     await page.getByRole('button', { name: 'Buka menu' }).click();
     await page.getByRole('link', { name: 'Cabang', exact: true }).click();
     await heading(page, 'Cabang');
-    await expect(
-        page.getByRole('button', { name: 'Tutup menu' }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Tutup menu' })).toHaveCount(
+        0,
+    );
     await page.context().close();
 });
 

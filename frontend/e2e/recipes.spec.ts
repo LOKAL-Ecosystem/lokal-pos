@@ -29,7 +29,9 @@ test.beforeAll(async ({ browser }) => {
     const me = await callApi<{
         data: { branches: { id: number; name: string }[] };
     }>(owner, 'GET', '/me');
-    const branch = me.data.branches.find((b) => b.name === 'Cabang Menteng')?.id;
+    const branch = me.data.branches.find(
+        (b) => b.name === 'Cabang Menteng',
+    )?.id;
     const create = async (path: string, body: unknown) =>
         (await callApi(owner, 'POST', path, body)).data.id;
 

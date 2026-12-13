@@ -11,10 +11,10 @@ frontend/src/
 ├─ features/     auth, branches, employees, catalog, inventory, pos, orders,
 │                kitchen, cash, purchasing, finance, customers, dashboard, reports
 │                (each: api.ts, schemas.ts, components/, pages/, hooks/)
-├─ components/   ui/ (Button, Modal, ConfirmDialog, Badge, Toast, Skeleton, EmptyState)
+├─ components/   ui/ (Button, Modal, ConfirmDialog, Badge, BrandMark, Skeleton, EmptyState)
 │                data/ (DataTable, Pagination, FilterBar, DateRangePicker, KpiCard, charts)
 │                form/ (Field, MoneyInput, QuantityInput, Select)
-├─ lib/          api client, money, datetime, permissions
+├─ lib/          api client, money, datetime, permissions, alert (SweetAlert2), motion (GSAP)
 ├─ stores/       branch, pos cart, ui
 └─ styles/       theme.css
 ```
@@ -30,16 +30,42 @@ frontend/src/
 
 ## 6.3 Theme
 
+The look follows `DESIGN.md` (a Miro-style system): white canvas, near-black pill buttons, hairline borders, pastel tint cards, and yellow kept for the brand tile and tag chips. It replaces the earlier brown café palette.
+
 | Token | Value |
 |---|---|
-| primary | `#6F4E37` |
-| secondary | `#F5F0E8` |
-| accent | `#C77B55` |
-| base-100 | `#FAFAF8` |
-| base-content | `#292524` |
-| success / warning / error | green / amber / red |
+| primary (buttons, ink) | `#1c1c1e` |
+| secondary / info (links, focus, charts) | `#4262ff` |
+| accent (brand tile, tags) | `#ffd02f`, with `#1c1c1e` text |
+| base-100 / 200 / 300 | `#ffffff` / `#f7f8fa` / `#e0e2e8` |
+| success / warning / error | `#187574` / `#746019` / `#b3261e` |
+| radius | pills for buttons and badges, 8px fields, 16px cards, 28px tint cards |
 
-Terracotta with white text has low contrast, so use it with charcoal text or as a non-text accent. Chart colors get their own tokens (`--chart-*` in `theme.css`): the brand brown carries the data, and grid, axes and the comparison line are neutral grays. Charts are drawn as plain SVG in `components/charts/` (no chart library), each inside a `ChartCard` that can switch to a table of the same values; hover, focus and arrow keys show a tooltip, and the line chart is the only one that prints a value on the chart itself (its last point).
+Deviations from `DESIGN.md`, all on purpose: Roobert PRO is licensed and not shipped, so the font stack falls back to self-hosted Noto Sans Variable; success and warning use darker tones than the source's brighter greens and yellows so text on them clears 4.5:1; error is a solid red the source does not define; buttons and inputs are 44px tall for touch.
+
+Chart colors get their own tokens (`--chart-*` in `theme.css`): brand blue carries the data, and grid, axes and the comparison line are neutral grays. Charts are drawn as plain SVG in `components/charts/` (no chart library), each inside a `ChartCard` that can switch to a table of the same values; hover, focus and arrow keys show a tooltip, and the line chart is the only one that prints a value on the chart itself (its last point).
+
+The logo is `public/logo.svg` (kept in both `public/` and `frontend/public/`): the sidebar, the sign-in screens and the browser tab all use it. Its orange belongs to the logo and is not a theme color.
+
+## 6.3.1 Alerts and confirmations
+
+All toasts and confirmations use SweetAlert2 through `lib/alert.ts`, themed in `theme.css` with the same tokens.
+
+- `toast.success` / `toast.error` (from `stores/toast`) show a short pill at the top; errors stay longer. Only one shows at a time and the newest wins.
+- `<ConfirmDialog>` keeps its props and opens a SweetAlert2 dialog; it stays busy until the caller closes it, so a slow request cannot be confirmed twice.
+- `askNote()` asks for a reason (reject, cancel) and resolves to the text, or `null` when dismissed.
+- Messages are always set as text, never HTML, because they can carry names a user typed.
+- Banners that must stay visible while someone works (load errors, field errors, stock warnings) remain inline `alert` elements, and forms that collect several fields stay DaisyUI dialogs.
+
+## 6.3.2 Motion
+
+Motion uses GSAP through `lib/motion.ts` (`useGSAP`, scoped to a ref, reverted on unmount), and only where it helps someone find their place:
+
+- the page content settles in when the route changes (200 ms);
+- the dashboard's headline tiles rise in once when the first numbers land;
+- a kitchen ticket that was not on the board a moment ago slides in and glows once, so it is not missed. Tickets already seen never move on a refresh.
+
+Everything runs inside `gsap.matchMedia()` for `prefers-reduced-motion: no-preference`, animates only opacity, transform and shadow, and clears its inline styles when done. The browser tests turn motion off.
 
 ## 6.4 Screens
 

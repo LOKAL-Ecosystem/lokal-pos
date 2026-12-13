@@ -143,9 +143,9 @@ test('an opname is counted by one and approved by another', async () => {
     await expectNoSidewaysScroll(manager);
     await manager.getByRole('button', { name: 'Ajukan' }).click();
     await sees(manager, 'Opname diajukan.');
-    await expect(
-        manager.getByRole('button', { name: 'Setujui' }),
-    ).toHaveCount(0);
+    await expect(manager.getByRole('button', { name: 'Setujui' })).toHaveCount(
+        0,
+    );
 
     await owner.goto('/stock/opnames');
     await owner.getByRole('row').nth(1).getByRole('link').click();
@@ -173,13 +173,15 @@ test('the ledger lists and filters every movement', async () => {
     await manager.goto('/stock/movements');
     await expect(row(manager, 'Biji kopi').first()).toBeVisible();
     await expectNoSidewaysScroll(manager);
-    await expect(
-        manager.getByRole('link', { name: 'Bahan baku' }),
-    ).toHaveCount(0);
+    await expect(manager.getByRole('link', { name: 'Bahan baku' })).toHaveCount(
+        0,
+    );
 });
 
 test('stock stays with its branch, and a stocked ingredient stays', async () => {
-    await owner.getByLabel('Pilih cabang').selectOption({ label: 'Cabang Dago' });
+    await owner
+        .getByLabel('Pilih cabang')
+        .selectOption({ label: 'Cabang Dago' });
     await owner.goto('/stock');
     await stockOf(owner, 'Biji kopi', '0 g');
 

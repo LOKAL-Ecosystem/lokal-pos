@@ -85,14 +85,32 @@ export const sees = (page: Page, text: string | RegExp) =>
 export const field = (page: Page, name: string) =>
     page.getByLabel(name, { exact: true });
 
+/** The SweetAlert2 dialog, for confirmations and reasons (not the DaisyUI forms). */
+export const swal = (page: Page) =>
+    page.locator('.swal2-popup:not(.swal2-toast)');
+
 export const row = (page: Page, text: string) =>
     page.getByRole('row', { name: new RegExp(text) });
 
 export async function expectNoSidewaysScroll(page: Page) {
-    const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow, 'page scrolls sideways').toBeLessThanOrEqual(0);
+    const { overflow, wide } = await page.evaluate(() => {
+        const width = window.innerWidth;
+        const wide = [...document.querySelectorAll('body *')]
+            .filter((el) => el.getBoundingClientRect().right > width + 1)
+            .slice(0, 3)
+            .map(
+                (el) =>
+                    `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`,
+            );
+        return {
+            overflow: document.documentElement.scrollWidth - width,
+            wide,
+        };
+    });
+    expect(
+        overflow,
+        `page scrolls sideways (wide: ${wide.join(' | ')})`,
+    ).toBeLessThanOrEqual(0);
 }
 
 /** Calls the API with the page's own session, to set up data quickly. */

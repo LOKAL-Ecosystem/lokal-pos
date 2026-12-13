@@ -23,7 +23,9 @@ export function PageHeader({
                 </Link>
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold">{title}</h1>
+                <h1 className="text-[1.75rem] leading-tight font-medium tracking-tight">
+                    {title}
+                </h1>
                 {actions}
             </div>
         </header>

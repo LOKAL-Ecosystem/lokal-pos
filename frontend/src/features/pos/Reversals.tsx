@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Field, SelectField, ToggleField } from '@/components/form/Field';
 import { SubmitButton } from '@/components/form/SubmitButton';
 import { Dialog } from '@/components/ui/Dialog';
+import { askNote } from '@/lib/alert';
 import { ApiError, idempotencyKey } from '@/lib/api';
 import { applyServerErrors } from '@/lib/forms';
 import { rupiah } from '@/lib/money';
@@ -429,8 +430,6 @@ function Decision({
 }) {
     const decide = useDecide(branchId, reversal.id);
     const [restock, setRestock] = useState<number[]>([]);
-    const [rejecting, setRejecting] = useState(false);
-    const [note, setNote] = useState('');
 
     const send = async (action: 'approve' | 'reject', body: object) => {
         try {
@@ -442,6 +441,18 @@ function Decision({
             );
         } catch (error) {
             toast.error(message(error));
+        }
+    };
+
+    const reject = async () => {
+        const note = await askNote({
+            title: 'Tolak pengajuan?',
+            label: 'Alasan penolakan',
+            confirmLabel: 'Tolak pengajuan',
+        });
+
+        if (note !== null) {
+            await send('reject', { note });
         }
     };
 
@@ -487,38 +498,11 @@ function Decision({
                     type="button"
                     className="btn min-h-11"
                     disabled={decide.isPending}
-                    onClick={() => setRejecting(true)}
+                    onClick={() => void reject()}
                 >
                     Tolak
                 </button>
             </div>
-
-            <Dialog
-                open={rejecting}
-                title="Tolak pengajuan"
-                onClose={() => setRejecting(false)}
-            >
-                <form
-                    className="flex flex-col gap-4"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        void send('reject', { note });
-                    }}
-                >
-                    <Field
-                        label="Alasan penolakan"
-                        maxLength={255}
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                    />
-                    <SubmitButton
-                        pending={decide.isPending}
-                        disabled={note.trim() === ''}
-                    >
-                        Tolak pengajuan
-                    </SubmitButton>
-                </form>
-            </Dialog>
         </div>
     );
 }

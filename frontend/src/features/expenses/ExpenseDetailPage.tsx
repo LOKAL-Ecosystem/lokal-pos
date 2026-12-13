@@ -1,12 +1,12 @@
 import { Paperclip, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { Field } from '@/components/form/Field';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState, FormSkeleton } from '@/components/ui/States';
 import { dateTime, dayLabel } from '@/lib/date';
 import { rupiah } from '@/lib/money';
+import { askNote } from '@/lib/alert';
 import { toast } from '@/stores/toast';
 import {
     type Expense,
@@ -59,10 +59,23 @@ function Detail({ branchId, expense }: { branchId: number; expense: Expense }) {
     const attach = useAttachFile(branchId);
     const detach = useDetachFile(branchId, expense.id);
     const picker = useRef<HTMLInputElement>(null);
-    const [rejecting, setRejecting] = useState(false);
     const [deleting, setDeleting] = useState(false);
-    const [note, setNote] = useState('');
     const { can } = expense;
+
+    const reject = async () => {
+        const note = await askNote({
+            title: 'Tolak pengeluaran?',
+            label: 'Alasan penolakan',
+            confirmLabel: 'Tolak',
+        });
+
+        if (note !== null) {
+            step.mutate(
+                { step: 'reject', note },
+                { onSuccess: () => toast.success('Pengeluaran ditolak.') },
+            );
+        }
+    };
 
     const upload = (files: FileList | null) => {
         for (const file of Array.from(files ?? [])) {
@@ -219,7 +232,7 @@ function Detail({ branchId, expense }: { branchId: number; expense: Expense }) {
                     <button
                         type="button"
                         className="btn btn-ghost text-error"
-                        onClick={() => setRejecting(true)}
+                        onClick={() => void reject()}
                     >
                         Tolak
                     </button>
@@ -241,31 +254,6 @@ function Detail({ branchId, expense }: { branchId: number; expense: Expense }) {
                 </p>
             )}
 
-            <ConfirmDialog
-                open={rejecting}
-                title="Tolak pengeluaran?"
-                confirmLabel="Tolak"
-                pending={step.isPending}
-                onClose={() => setRejecting(false)}
-                onConfirm={() =>
-                    step.mutate(
-                        { step: 'reject', note: note.trim() },
-                        {
-                            onSuccess: () => {
-                                toast.success('Pengeluaran ditolak.');
-                                setRejecting(false);
-                            },
-                        },
-                    )
-                }
-            >
-                <Field
-                    label="Alasan penolakan"
-                    maxLength={255}
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                />
-            </ConfirmDialog>
             <ConfirmDialog
                 open={deleting}
                 title="Hapus pengeluaran?"

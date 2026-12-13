@@ -7,6 +7,7 @@ import {
     resetDatabase,
     sees,
     signIn,
+    swal,
     watchSessions,
 } from './support';
 
@@ -96,16 +97,16 @@ test('a pending expense reaches the owner, who follows it to the right branch', 
 
     await expect(owner).toHaveURL(`/expenses/${expense.data.id}`);
     await sees(owner, 'Gas elpiji');
-    await expect(owner.getByLabel('Pilih cabang')).toHaveValue(
-        String(menteng),
-    );
+    await expect(owner.getByLabel('Pilih cabang')).toHaveValue(String(menteng));
     await expect(bell(owner)).toHaveAccessibleName('Notifikasi');
 });
 
 test('the decision goes back to whoever asked', async () => {
     await owner.getByRole('button', { name: 'Tolak', exact: true }).click();
-    const dialog = owner.locator('dialog[open]');
-    await dialog.getByLabel('Alasan penolakan').fill('Pakai kas kecil');
+    const dialog = swal(owner);
+    await dialog
+        .getByRole('textbox', { name: 'Alasan penolakan' })
+        .fill('Pakai kas kecil');
     await dialog.getByRole('button', { name: 'Tolak' }).click();
     await sees(owner, 'Pengeluaran ditolak.');
 
