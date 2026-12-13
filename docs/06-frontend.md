@@ -30,22 +30,22 @@ frontend/src/
 
 ## 6.3 Theme
 
-The look follows `DESIGN.md` (a Miro-style system): white canvas, near-black pill buttons, hairline borders, pastel tint cards, and yellow kept for the brand tile and tag chips. It replaces the earlier brown café palette.
+The look follows `DESIGN.md` (a Miro-style system): white canvas, near-black pill buttons, hairline borders, pastel tint cards, with the logo orange as the accent. It replaces the earlier brown café palette.
 
 | Token | Value |
 |---|---|
 | primary (buttons, ink) | `#1c1c1e` |
-| secondary / info (links, focus, charts) | `#4262ff` |
-| accent (brand tile, tags) | `#ffd02f`, with `#1c1c1e` text |
+| secondary / info (links, focus) | `#b04a0c`, the logo orange deepened to read as text |
+| accent (fills, kitchen arrival glow) | `#ff914d`, the logo orange, with `#1c1c1e` text |
 | base-100 / 200 / 300 | `#ffffff` / `#f7f8fa` / `#e0e2e8` |
 | success / warning / error | `#187574` / `#746019` / `#b3261e` |
 | radius | pills for buttons and badges, 8px fields, 16px cards, 28px tint cards |
 
 Deviations from `DESIGN.md`, all on purpose: Roobert PRO is licensed and not shipped, so the font stack falls back to self-hosted Noto Sans Variable; success and warning use darker tones than the source's brighter greens and yellows so text on them clears 4.5:1; error is a solid red the source does not define; buttons and inputs are 44px tall for touch.
 
-Chart colors get their own tokens (`--chart-*` in `theme.css`): brand blue carries the data, and grid, axes and the comparison line are neutral grays. Charts are drawn as plain SVG in `components/charts/` (no chart library), each inside a `ChartCard` that can switch to a table of the same values; hover, focus and arrow keys show a tooltip, and the line chart is the only one that prints a value on the chart itself (its last point).
+Chart colors get their own tokens (`--chart-*` in `theme.css`): a mid orange (`#d2601a`) carries the data, and grid, axes and the comparison line are neutral grays. Charts are drawn as plain SVG in `components/charts/` (no chart library), each inside a `ChartCard` that can switch to a table of the same values; hover, focus and arrow keys show a tooltip, and the line chart is the only one that prints a value on the chart itself (its last point).
 
-The logo is `public/logo.svg` (kept in both `public/` and `frontend/public/`): the sidebar, the sign-in screens and the browser tab all use it. Its orange belongs to the logo and is not a theme color.
+The logo is `public/logo.svg` (kept in both `public/` and `frontend/public/`): the sidebar, the sign-in screens and the browser tab all use it. Its orange is the theme accent; the source's yellow and blue are not used.
 
 ## 6.3.1 Alerts and confirmations
 

@@ -3,7 +3,7 @@
 
 /*
  * The look follows DESIGN.md: a white canvas, black pill buttons, hairline
- * borders, pastel tint cards, and canary yellow kept for the wordmark and
+ * borders, pastel tint cards, and the logo orange kept for accents and
  * small tag chips. Roobert PRO is a licensed face that is not shipped here;
  * it is used when installed, and Noto Sans (self-hosted) carries the rest.
  */
@@ -25,10 +25,10 @@
     /* Black is the action colour: primary buttons, the active menu pill. */
     --color-primary: #1c1c1e;
     --color-primary-content: #ffffff;
-    --color-secondary: #4262ff;
+    --color-secondary: #b04a0c;
     --color-secondary-content: #ffffff;
-    /* Canary yellow: wordmark and tag chips only. */
-    --color-accent: #ffd02f;
+    /* The logo orange: a fill under dark ink, too light to carry text. */
+    --color-accent: #ff914d;
     --color-accent-content: #1c1c1e;
     --color-neutral: #2c2c34;
     --color-neutral-content: #ffffff;
@@ -36,7 +36,7 @@
     --color-base-200: #f7f8fa;
     --color-base-300: #e0e2e8;
     --color-base-content: #1c1c1e;
-    --color-info: #4262ff;
+    --color-info: #b04a0c;
     --color-info-content: #ffffff;
     /* Moss dark: readable as text on white and on its own tint. */
     --color-success: #187574;
@@ -60,7 +60,7 @@
     --hairline-soft: #eef0f3;
     --hairline-strong: #c7cad5;
     --slate: #555a6a;
-    --brand-blue: #4262ff;
+    --brand-accent: #b04a0c;
     --shadow-modal: 0 16px 48px -8px rgb(5 0 56 / 0.12);
     --shadow-card: 0 4px 12px 0 rgb(5 0 56 / 0.06);
 }
@@ -68,17 +68,17 @@
 /* Browser surfaces carry the design too. */
 @layer base {
     body {
-        caret-color: var(--brand-blue);
+        caret-color: var(--brand-accent);
         font-size: 1rem;
         line-height: 1.5;
     }
 
     ::selection {
-        background: color-mix(in oklab, var(--brand-blue) 25%, transparent);
+        background: color-mix(in oklab, var(--brand-accent) 25%, transparent);
     }
 
     :focus-visible {
-        outline: 2px solid var(--brand-blue);
+        outline: 2px solid var(--brand-accent);
         outline-offset: 2px;
     }
 
@@ -166,8 +166,8 @@ h1.font-semibold,
 .input:focus-within,
 .select:focus,
 .textarea:focus {
-    --input-color: var(--brand-blue);
-    border-color: var(--brand-blue);
+    --input-color: var(--brand-accent);
+    border-color: var(--brand-accent);
 }
 
 /* ---- Pills: tabs, badges, the menu -------------------------------------- */
@@ -207,8 +207,8 @@ h1.font-semibold,
 }
 
 .badge-soft.badge-info {
-    background-color: #f5f3ff;
-    color: #2a41b6;
+    background-color: #ffe9dc;
+    color: #8a3a06;
     border-color: transparent;
 }
 
@@ -243,9 +243,9 @@ h1.font-semibold,
 }
 
 .alert-info {
-    background-color: #f5f3ff;
+    background-color: #ffe9dc;
     border-color: transparent;
-    color: #2a41b6;
+    color: #8a3a06;
 }
 
 /* ---- Surfaces ----------------------------------------------------------- */
@@ -304,13 +304,13 @@ h1.font-semibold,
     --swal2-width: 28rem;
     --swal2-padding: 1.75rem 1.5rem 1.5rem;
     --swal2-backdrop: rgb(28 28 30 / 0.45);
-    --swal2-outline: 2px solid #4262ff;
+    --swal2-outline: 2px solid #b04a0c;
     --swal2-confirm-button-border-radius: 9999px;
     --swal2-cancel-button-border-radius: 9999px;
     --swal2-input-border-radius: 0.5rem;
     --swal2-input-border: 1px solid #c7cad5;
-    --swal2-input-focus-border: 1px solid #4262ff;
-    --swal2-input-focus-box-shadow: 0 0 0 2px #4262ff;
+    --swal2-input-focus-border: 1px solid #b04a0c;
+    --swal2-input-focus-box-shadow: 0 0 0 2px #b04a0c;
     --swal2-validation-message-background: #fbd4d4;
     --swal2-validation-message-color: #600000;
     --swal2-close-button-color: #555a6a;
@@ -462,9 +462,9 @@ h1.font-semibold,
     }
 }
 
-/* Chart colours: one blue carries the data, everything else recedes. */
+/* Chart colours: one orange carries the data, everything else recedes. */
 :root {
-    --chart-1: #4262ff;
+    --chart-1: #d2601a;
     --chart-muted: #a5a8b5;
     --chart-ink: #555a6a;
     --chart-grid: #e0e2e8;

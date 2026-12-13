@@ -75,9 +75,9 @@ export function useNewArrivals(
                     });
                     gsap.fromTo(
                         ticket,
-                        { boxShadow: '0 0 0 3px #ffd02f' },
+                        { boxShadow: '0 0 0 3px #ff914d' },
                         {
-                            boxShadow: '0 0 0 0 rgba(255,208,47,0)',
+                            boxShadow: '0 0 0 0 rgba(255,145,77,0)',
                             duration: 1.6,
                             ease: 'power1.out',
                             clearProps: 'boxShadow',
