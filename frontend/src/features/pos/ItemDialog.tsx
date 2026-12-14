@@ -20,22 +20,26 @@ export function Stepper({
     min?: number;
 }) {
     return (
-        <div className="join" role="group" aria-label={label}>
+        <div
+            className="flex items-center gap-2"
+            role="group"
+            aria-label={label}
+        >
             <button
                 type="button"
-                className="btn btn-square join-item"
+                className="btn btn-square"
                 aria-label={`Kurangi ${label}`}
                 disabled={value <= min}
                 onClick={() => onChange(value - 1)}
             >
                 <Minus className="size-4" aria-hidden />
             </button>
-            <output className="join-item border-base-300 grid w-12 place-items-center border-y font-semibold tabular-nums">
+            <output className="border-base-300 rounded-field grid h-11 w-12 place-items-center border font-semibold tabular-nums">
                 {value}
             </output>
             <button
                 type="button"
-                className="btn btn-square join-item"
+                className="btn btn-square"
                 aria-label={`Tambah ${label}`}
                 disabled={value >= 999}
                 onClick={() => onChange(value + 1)}
