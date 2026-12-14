@@ -5,9 +5,12 @@ import { useEffect, useState } from 'react';
 export function SearchInput({
     label,
     onSearch,
+    className = 'mb-4',
 }: {
     label: string;
     onSearch: (value: string) => void;
+    /** Spacing; pass '' in a row that aligns its fields by their bottoms. */
+    className?: string;
 }) {
     const [value, setValue] = useState('');
 
@@ -18,7 +21,7 @@ export function SearchInput({
     }, [value, onSearch]);
 
     return (
-        <label className="input mb-4 w-full max-w-sm">
+        <label className={`input w-full max-w-sm ${className}`}>
             <Search className="size-4" aria-hidden />
             <input
                 type="search"

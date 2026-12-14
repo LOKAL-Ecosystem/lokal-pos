@@ -55,6 +55,7 @@ function History({ branchId }: { branchId: number }) {
             <div className="mb-4 flex flex-wrap items-end gap-3">
                 <SearchInput
                     label="Cari nomor struk"
+                    className=""
                     onSearch={(search) => set({ search })}
                 />
                 <div className="w-44">
