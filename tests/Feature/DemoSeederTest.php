@@ -32,9 +32,15 @@ test('the demo seeder builds a business whose books agree, once, and only locall
     test()->seed(DemoSeeder::class);
     expect(Branch::query()->count())->toBe(0);
 
+    // The seeder stops trading at the present moment, so the present is pinned:
+    // a Friday evening. Otherwise an early-morning run has only one day's sales.
+    $evening = Carbon::parse('2026-06-19 18:00', 'Asia/Jakarta');
+    Carbon::setTestNow($evening);
+
     seedDemo();
 
-    expect(Carbon::hasTestNow())->toBeFalse();
+    // The seeder moves the clock about, then puts back what it found.
+    expect(Carbon::getTestNow()?->equalTo($evening))->toBeTrue();
     expect(Branch::query()->count())->toBe(3);
     expect(Order::query()->count())->toBeGreaterThan(20);
 
