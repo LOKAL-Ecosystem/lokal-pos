@@ -4,7 +4,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { FormSkeleton } from '@/components/ui/States';
 import { useMe } from '@/features/auth/api';
-import { useRouteEntrance } from '@/lib/motion';
+import { useEntrance } from '@/lib/motion';
 import { useCan } from '@/lib/permissions';
 import { useUiStore } from '@/stores/ui';
 import { BranchSelector } from './BranchSelector';
@@ -68,7 +68,7 @@ export function DashboardLayout() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const { pathname } = useLocation();
     const page = useRef<HTMLDivElement>(null);
-    useRouteEntrance(page, pathname);
+    useEntrance(page, pathname);
 
     // Following a link closes the mobile drawer.
     useEffect(() => setMobileOpen(false), [pathname]);

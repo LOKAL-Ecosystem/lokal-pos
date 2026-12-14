@@ -5,8 +5,9 @@ import { SubmitButton } from '@/components/form/SubmitButton';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Dialog } from '@/components/ui/Dialog';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { EmptyState, ErrorState, FormSkeleton } from '@/components/ui/States';
+import { ErrorState, FormSkeleton } from '@/components/ui/States';
 import { ApiError } from '@/lib/api';
+import { useCan } from '@/lib/permissions';
 import { toast } from '@/stores/toast';
 import {
     type Shift,
@@ -22,6 +23,7 @@ import {
     longDay,
     ScheduleTabs,
 } from './ScheduleLayout';
+import { WeekCalendar } from './WeekCalendar';
 
 /** The Monday of the week that holds the given day. */
 function monday(day: string): string {
@@ -38,131 +40,176 @@ export default function ShiftsPage() {
     );
 }
 
+/** Hours between a shift's real start and end, so overnight ones count right. */
+const hours = (shifts: Shift[]) =>
+    shifts.reduce(
+        (sum, s) => sum + Date.parse(s.ends_at) - Date.parse(s.starts_at),
+        0,
+    ) / 3_600_000;
+
+const hourFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+
 function Week({ branchId }: { branchId: number }) {
-    const [start, setStart] = useState(() => monday(isoDay(new Date())));
+    const thisWeek = monday(isoDay(new Date()));
+    const [start, setStart] = useState(thisWeek);
     const end = addDays(start, 6);
     const query = useShifts(branchId, start, end);
+    const manages = useCan()('shifts.manage');
+    const save = useSaveShift(branchId);
     const remove = useDeleteShift(branchId);
-    const [editing, setEditing] = useState<Shift | 'new' | null>(null);
+    const [only, setOnly] = useState<number | null>(null);
+    const [editing, setEditing] = useState<{
+        shift: Shift | null;
+        date: string;
+    } | null>(null);
     const [deleting, setDeleting] = useState<Shift | null>(null);
+    const [movingId, setMovingId] = useState<number | null>(null);
     const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+
+    const all = query.data ?? [];
+    const people = [...new Map(all.map((s) => [s.employee_id, s.employee]))];
+    // Someone with no shift in this week cannot stay selected.
+    const chosen = people.some(([id]) => id === only) ? only : null;
+    const shown = chosen ? all.filter((s) => s.employee_id === chosen) : all;
+
+    const move = (shift: Shift, day: string) => {
+        setMovingId(shift.id);
+        save.mutate(
+            {
+                id: shift.id,
+                body: {
+                    employee_id: shift.employee_id,
+                    date: day,
+                    start_time: shift.start_time,
+                    end_time: shift.end_time,
+                    note: shift.note,
+                },
+            },
+            {
+                onSuccess: () =>
+                    toast.success(
+                        `Shift ${shift.employee} dipindah ke ${longDay(day)}.`,
+                    ),
+                onSettled: () => setMovingId(null),
+            },
+        );
+    };
+
+    const today = isoDay(new Date());
+    const addOn = (date: string) => setEditing({ shift: null, date });
 
     return (
         <>
             <PageHeader
                 title="Jadwal shift"
                 actions={
-                    <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => setEditing('new')}
-                    >
-                        <Plus className="size-4" aria-hidden />
-                        Tambah shift
-                    </button>
+                    manages && (
+                        <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() =>
+                                addOn(days.includes(today) ? today : start)
+                            }
+                        >
+                            <Plus className="size-4" aria-hidden />
+                            Tambah shift
+                        </button>
+                    )
                 }
             />
             <ScheduleTabs />
-            <div className="mb-4 flex items-center gap-2">
-                <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    aria-label="Minggu sebelumnya"
-                    onClick={() => setStart(addDays(start, -7))}
-                >
-                    <ChevronLeft className="size-4" aria-hidden />
-                </button>
-                <span className="text-sm font-medium">
-                    {longDay(start)} – {longDay(end)}
-                </span>
-                <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    aria-label="Minggu berikutnya"
-                    onClick={() => setStart(addDays(start, 7))}
-                >
-                    <ChevronRight className="size-4" aria-hidden />
-                </button>
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-1">
+                    <button
+                        type="button"
+                        className="btn btn-ghost btn-sm max-sm:min-h-11"
+                        aria-label="Minggu sebelumnya"
+                        onClick={() => setStart(addDays(start, -7))}
+                    >
+                        <ChevronLeft className="size-4" aria-hidden />
+                    </button>
+                    <span className="text-sm font-medium" aria-live="polite">
+                        {longDay(start)} – {longDay(end)}
+                    </span>
+                    <button
+                        type="button"
+                        className="btn btn-ghost btn-sm max-sm:min-h-11"
+                        aria-label="Minggu berikutnya"
+                        onClick={() => setStart(addDays(start, 7))}
+                    >
+                        <ChevronRight className="size-4" aria-hidden />
+                    </button>
+                </div>
+                {start !== thisWeek && (
+                    <button
+                        type="button"
+                        className="btn btn-sm max-sm:min-h-11"
+                        onClick={() => setStart(thisWeek)}
+                    >
+                        Minggu ini
+                    </button>
+                )}
             </div>
 
             {query.data ? (
-                query.data.length === 0 ? (
-                    <EmptyState title="Belum ada shift minggu ini">
-                        Tambahkan shift supaya keterlambatan dan lembur bisa
-                        dihitung dari jadwal.
-                    </EmptyState>
-                ) : (
-                    <div className="grid max-w-3xl gap-4">
-                        {days.map((day) => {
-                            const shifts = query.data.filter(
-                                (s) => s.date === day,
-                            );
-
-                            return (
-                                <section key={day}>
-                                    <h2 className="mb-1 text-sm font-semibold">
-                                        {longDay(day)}
-                                    </h2>
-                                    {shifts.length === 0 ? (
-                                        <p className="text-sm">
-                                            Tidak ada shift.
-                                        </p>
-                                    ) : (
-                                        <ul className="border-base-300 rounded-box divide-base-300 divide-y border">
-                                            {shifts.map((shift) => (
-                                                <li
-                                                    key={shift.id}
-                                                    className="flex flex-wrap items-center justify-between gap-2 p-3"
-                                                >
-                                                    <span>
-                                                        <span className="font-medium">
-                                                            {shift.employee}
-                                                        </span>{' '}
-                                                        <span className="tabular-nums">
-                                                            {shift.start_time}–
-                                                            {shift.end_time}
-                                                            {shift.ends_next_day &&
-                                                                ' (esok hari)'}
-                                                        </span>
-                                                        {shift.note && (
-                                                            <span className="block text-sm">
-                                                                {shift.note}
-                                                            </span>
-                                                        )}
-                                                    </span>
-                                                    <span className="whitespace-nowrap">
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-ghost btn-sm"
-                                                            onClick={() =>
-                                                                setEditing(
-                                                                    shift,
-                                                                )
-                                                            }
-                                                        >
-                                                            Ubah
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-ghost btn-sm text-error"
-                                                            onClick={() =>
-                                                                setDeleting(
-                                                                    shift,
-                                                                )
-                                                            }
-                                                        >
-                                                            Hapus
-                                                        </button>
-                                                    </span>
-                                                </li>
-                                            ))}
-                                        </ul>
+                <>
+                    {all.length === 0 ? (
+                        <p className="mb-4 text-sm">
+                            Belum ada shift minggu ini.
+                            {manages &&
+                                ' Tambahkan supaya keterlambatan dan lembur bisa dihitung dari jadwal.'}
+                        </p>
+                    ) : (
+                        <div className="mb-4 flex flex-wrap items-center gap-2">
+                            {people.length > 1 && (
+                                <div
+                                    className="flex flex-wrap gap-2"
+                                    role="group"
+                                    aria-label="Saring karyawan"
+                                >
+                                    {[[null, 'Semua'] as const, ...people].map(
+                                        ([id, name]) => (
+                                            <button
+                                                key={id ?? 'all'}
+                                                type="button"
+                                                aria-pressed={chosen === id}
+                                                className={`btn btn-sm max-sm:min-h-11 ${chosen === id ? 'btn-primary' : ''}`}
+                                                onClick={() => setOnly(id)}
+                                            >
+                                                {name}
+                                            </button>
+                                        ),
                                     )}
-                                </section>
-                            );
-                        })}
-                    </div>
-                )
+                                </div>
+                            )}
+                            <p className="ml-auto text-sm tabular-nums">
+                                {shown.length} shift ·{' '}
+                                {hourFormat.format(hours(shown))} jam
+                            </p>
+                        </div>
+                    )}
+
+                    <WeekCalendar
+                        days={days}
+                        shifts={shown}
+                        movingId={movingId}
+                        onAdd={manages ? addOn : undefined}
+                        onOpen={
+                            manages
+                                ? (shift) =>
+                                      setEditing({ shift, date: shift.date })
+                                : undefined
+                        }
+                        onMove={manages ? move : undefined}
+                    />
+
+                    {manages && all.length > 0 && (
+                        <p className="text-base-content/70 mt-3 text-sm max-lg:hidden">
+                            Klik kartu untuk mengubah, atau seret ke hari lain
+                            untuk memindahkan.
+                        </p>
+                    )}
+                </>
             ) : query.error ? (
                 <ErrorState
                     error={query.error}
@@ -174,16 +221,30 @@ function Week({ branchId }: { branchId: number }) {
 
             <Dialog
                 open={editing !== null}
-                title={editing === 'new' ? 'Tambah shift' : 'Ubah shift'}
+                title={editing?.shift ? 'Ubah shift' : 'Tambah shift'}
                 onClose={() => setEditing(null)}
             >
                 {editing && (
-                    <ShiftForm
-                        branchId={branchId}
-                        shift={editing === 'new' ? null : editing}
-                        defaultDate={start}
-                        onDone={() => setEditing(null)}
-                    />
+                    <>
+                        <ShiftForm
+                            branchId={branchId}
+                            shift={editing.shift}
+                            defaultDate={editing.date}
+                            onDone={() => setEditing(null)}
+                        />
+                        {editing.shift && (
+                            <button
+                                type="button"
+                                className="btn btn-ghost text-error mt-2 w-full"
+                                onClick={() => {
+                                    setDeleting(editing.shift);
+                                    setEditing(null);
+                                }}
+                            >
+                                Hapus shift
+                            </button>
+                        )}
+                    </>
                 )}
             </Dialog>
             <ConfirmDialog

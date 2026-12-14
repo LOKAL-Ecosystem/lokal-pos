@@ -54,7 +54,9 @@ test('a manager plans a shift and cannot double-book', async () => {
     await sees(manager, 'Belum ada shift minggu ini');
 
     const add = async () => {
-        await manager.getByRole('button', { name: 'Tambah shift' }).click();
+        await manager
+            .getByRole('button', { name: 'Tambah shift', exact: true })
+            .click();
         const dialog = manager.locator('dialog[open]');
         await dialog
             .getByLabel('Karyawan')
@@ -77,6 +79,52 @@ test('a manager plans a shift and cannot double-book', async () => {
     await dialog.getByRole('button', { name: 'Simpan shift' }).click();
     await sees(manager, 'sudah punya shift di jam itu');
     await manager.keyboard.press('Escape');
+});
+
+test('a shift is filtered, dragged to another day and back', async () => {
+    const card = manager.getByRole('button', { name: /Kiki Kasir.*00:00/ });
+    const days = manager.locator('section[aria-label]');
+    const from = days.filter({ has: card });
+    const home = (await from.getAttribute('aria-label'))!;
+    // Any other day of the week on screen will do.
+    const names = await days.evaluateAll((list) =>
+        list.map((el) => el.getAttribute('aria-label')!),
+    );
+    const other = names.find((name) => name !== home)!;
+    const day = (name: string) =>
+        manager.getByRole('region', { name, exact: true });
+
+    await card.dragTo(day(other));
+    await sees(manager, 'dipindah ke');
+    await expect(day(other)).toContainText('Kiki Kasir');
+    await expect(day(home)).toContainText('Tidak ada shift.');
+
+    await card.dragTo(day(home));
+    await expect(day(home)).toContainText('Kiki Kasir');
+
+    // Clicking a card opens it, with the way to delete it.
+    await card.click();
+    const dialog = manager.locator('dialog[open]');
+    await expect(
+        dialog.getByRole('button', { name: 'Hapus shift' }),
+    ).toBeVisible();
+    await manager.keyboard.press('Escape');
+
+    // The plus under a day fills in its date.
+    await manager.getByRole('button', { name: `Tambah di ${other}` }).click();
+    await expect(dialog.getByLabel('Tanggal')).not.toHaveValue(today());
+    await manager.keyboard.press('Escape');
+});
+
+test('a cashier cannot change the plan even by its address', async () => {
+    await cashier.goto('/schedule/shifts');
+    await sees(cashier, '00:00–23:59');
+    await expect(cashier.getByRole('button', { name: /Tambah/ })).toHaveCount(
+        0,
+    );
+    await expect(
+        cashier.getByRole('button', { name: /Kiki Kasir.*00:00/ }),
+    ).toHaveCount(0);
 });
 
 test('the cashier clocks in and out against the plan', async () => {

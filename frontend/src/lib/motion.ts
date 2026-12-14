@@ -10,13 +10,10 @@ const MOTION_OK = '(prefers-reduced-motion: no-preference)';
 const EASE = 'power2.out';
 
 /**
- * Lets a page's content settle in when the route changes, so a click on the
- * menu reads as "you moved" instead of a hard swap. Short and small on purpose.
+ * Lets content settle in when what it shows changes (another page, another
+ * week), so it reads as "you moved" instead of a hard swap. Short on purpose.
  */
-export function useRouteEntrance(
-    scope: RefObject<HTMLElement | null>,
-    routeKey: string,
-) {
+export function useEntrance(scope: RefObject<HTMLElement | null>, key: string) {
     useGSAP(
         () => {
             const mm = gsap.matchMedia();
@@ -31,7 +28,7 @@ export function useRouteEntrance(
                 });
             });
         },
-        { scope, dependencies: [routeKey], revertOnUpdate: true },
+        { scope, dependencies: [key], revertOnUpdate: true },
     );
 }
 
