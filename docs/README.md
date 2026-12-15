@@ -25,3 +25,13 @@ The API is also described, machine-readably, in [openapi.json](openapi.json).
 | 4 | Offline selling | Not needed. |
 | 5 | UI language | Indonesian, currency IDR, default timezone Asia/Jakarta. |
 | 6 | Roles | One role per user, assignable to several branches. |
+| 7 | Target customer | Cafes with several branches. Multi-branch and stock transfers are always on. |
+| 8 | Stock app | Inventory stays inside Lokal POS. The separate `lokal-inventory` repo is archived. |
+| 9 | Sales model | One instance per customer, set up before hand-over. `organization_id` stays, so a shared SaaS is still possible later. |
+| 10 | Cashier devices | Android tablets and Windows laptops or PCs. |
+| 11 | Receipt printing | Browser printing. |
+| 12 | Kitchen display and barista role | An optional module, off by default. |
+| 13 | Non-cash payments | The cashier confirms QRIS, card (EDC) and the rest by hand. No payment gateway and no EDC (ECR) link for now. An EDC slip's approval or trace number can go in the payment reference. |
+| 14 | Modules | Always on: cashier, menu and variants, stock and recipes, cash drawers, daily reports, profit and loss, multi-branch and stock transfers. Optional per instance: suppliers and purchasing, shifts and attendance, loyalty, kitchen display, advanced analytics, expense approval. |
+| 15 | Frontend | Decision 1 confirmed: the React SPA stays. |
+| 16 | Hosting | One VPS runs several instances, each with its own database. |

@@ -42,14 +42,21 @@ Done when: concurrent and repeated checkout tests show no double payment or dedu
 - **6b** (done) Export of the sales summary, daily sales, cash flow and profit and loss to CSV, XLSX and PDF.
 - **6c** (done) In-app notifications: approvals waiting, their decisions, transfers shipped, low stock and cash differences, with a bell in every layout.
 - **6d** (done) Analytics: margin per product, per category and a branch comparison with growth, in a new Analytics menu, each exportable.
-- **6e** Payment gateway (optional).
+- **6e** Payment gateway. **Deferred:** non-cash payments are confirmed by hand (decision 13 in the [README](README.md)).
 
 ## Phase 7: Hardening and deployment
 Authorization sweep over all endpoints, load testing, query tuning, API documentation, deployment and backup guide, PRD and technical specification finalized from these documents.
 
 - **7a** Authorization sweep and query tuning. **Done.** See section 4.9 of the business rules.
 - **7b** Load test and API documentation. **Done.** See section 4.9 of the business rules and the README.
-- **7c** Deployment and backup guide, final PRD and technical specification. **Done:** chapters 8 to 10. Only **6e** (payment gateway) is open, waiting for a decision.
+- **7c** Deployment and backup guide, final PRD and technical specification. **Done:** chapters 8 to 10. **6e** (payment gateway) is deferred.
+
+## Phase 8: Decisions of 2026-12-15
+See decisions 7 to 16 in the [README](README.md).
+
+- **8a** Module switches per instance. Optional modules: suppliers and purchasing, shifts and attendance, loyalty, kitchen display (off by default), advanced analytics, expense approval.
+- **8b** Archive the `lokal-inventory` repo. Inventory lives here.
+- **8c** Test browser receipt printing on Android tablets and Windows PCs with common thermal printers.
 
 ## Changes from the suggested roadmap
 - Cashier sessions move from phase 4 to phase 3, because cash payments depend on them.
@@ -57,4 +64,4 @@ Authorization sweep over all endpoints, load testing, query tuning, API document
 - Testing runs through every phase.
 
 ## Not in scope unless requested
-Offline selling, direct ESC/POS or cash drawer drivers (browser printing is used), semi-finished recipes (syrup made from sugar), multi-currency, self-service SaaS signup, payroll.
+Offline selling, direct ESC/POS or cash drawer drivers (browser printing is used), payment gateway and EDC (ECR) integration, semi-finished recipes (syrup made from sugar), multi-currency, self-service SaaS signup, payroll.
