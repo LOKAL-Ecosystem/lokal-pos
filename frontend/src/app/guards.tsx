@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useMe } from '@/features/auth/api';
-import { isUnreachable } from '@/lib/api';
+import { ApiError } from '@/lib/api';
 
 /** How long the connection screen waits before it asks the server again. */
 const RETRY_SECONDS = 5;
@@ -47,16 +47,18 @@ function SessionGate({ allow }: { allow: 'guest' | 'user' }) {
     }
 
     if (showProblem && shownError) {
-        const blocked =
-            isUnreachable(shownError) && shownError.code === 'network';
+        const code =
+            shownError instanceof ApiError ? shownError.code : undefined;
+        const heading =
+            code === 'network'
+                ? 'Tidak bisa terhubung ke server'
+                : code === 'headers_too_large'
+                  ? 'Cookie peramban terlalu besar'
+                  : 'Server sedang bermasalah';
 
         return (
             <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
-                <h1 className="text-xl font-medium">
-                    {blocked
-                        ? 'Tidak bisa terhubung ke server'
-                        : 'Server sedang bermasalah'}
-                </h1>
+                <h1 className="text-xl font-medium">{heading}</h1>
                 <p className="max-w-md">{shownError.message}</p>
                 <p
                     role="status"

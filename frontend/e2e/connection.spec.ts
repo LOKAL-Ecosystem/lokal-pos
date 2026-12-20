@@ -47,3 +47,19 @@ test('a proxy answering instead of the API is called a server problem', async ({
         page.getByRole('heading', { name: 'Server sedang bermasalah' }),
     ).toBeVisible();
 });
+
+test('an oversized cookie is named as the cause', async ({ page }) => {
+    await page.route('**/api/v1/me', (route) =>
+        route.fulfill({
+            status: 400,
+            contentType: 'text/html',
+            body: '<h1>400 Bad Request</h1>Request Header Or Cookie Too Large',
+        }),
+    );
+    await page.goto('/');
+
+    await expect(
+        page.getByRole('heading', { name: 'Cookie peramban terlalu besar' }),
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/cookie untuk localhost/)).toBeVisible();
+});

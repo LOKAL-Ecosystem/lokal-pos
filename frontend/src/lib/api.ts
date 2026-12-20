@@ -19,7 +19,12 @@ export class ApiError extends Error {
 /** The request never produced an answer: offline, server off, or blocked in the browser. */
 export const isUnreachable = (error: unknown): error is ApiError =>
     error instanceof ApiError &&
-    (error.code === 'network' || error.code === 'bad_response');
+    (error.code === 'network' ||
+        error.code === 'bad_response' ||
+        error.code === 'headers_too_large');
+
+const COOKIE_MESSAGE =
+    'Peramban mengirim cookie yang terlalu besar, biasanya karena cookie proyek lain di alamat localhost. Hapus cookie untuk localhost di pengaturan situs peramban, lalu muat ulang.';
 
 const NETWORK_MESSAGE =
     'Permintaan tidak sampai ke server. Periksa koneksi internet. Kalau memakai pemblokir iklan atau Brave Shields, matikan untuk situs ini.';
@@ -106,6 +111,15 @@ export async function api<T>(
     // A body cut off or not JSON is a failure, even with a success status.
     // Usually a proxy or web server answering in the API's place.
     if (payload === undefined && response.status !== 204) {
+        // A web server refuses an oversized Cookie header with a bare HTML 400 (or 431).
+        if (response.status === 400 || response.status === 431) {
+            throw new ApiError(
+                response.status,
+                COOKIE_MESSAGE,
+                'headers_too_large',
+            );
+        }
+
         throw new ApiError(
             response.status,
             `Server tidak menjawab dengan benar (kode ${response.status}). Coba lagi sebentar lagi.`,
