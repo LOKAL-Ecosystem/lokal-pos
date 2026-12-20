@@ -1,11 +1,40 @@
+import { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useMe } from '@/features/auth/api';
+import { isUnreachable } from '@/lib/api';
+
+/** How long the connection screen waits before it asks the server again. */
+const RETRY_SECONDS = 5;
 
 function SessionGate({ allow }: { allow: 'guest' | 'user' }) {
-    const { data: user, isPending, isError, refetch } = useMe();
+    const { data: user, isPending, isError, error, refetch } = useMe();
+    const down = isError && user === undefined;
+
+    // Asking again makes the query "pending" for a moment. The problem screen
+    // stays up through that, or it would flicker between itself and a spinner.
+    const lastError = useRef<Error | null>(null);
+
+    if (down) lastError.current = error;
+    else if (!isPending) lastError.current = null;
+
+    const shownError = down ? error : lastError.current;
+    const showProblem = down || (isPending && shownError !== null);
+
+    // While the screen shows a connection problem it keeps asking by itself.
+    useEffect(() => {
+        if (!down) return;
+
+        // Never cancel an attempt that is still going; it has its own retries.
+        const timer = setInterval(
+            () => void refetch({ cancelRefetch: false }),
+            RETRY_SECONDS * 1000,
+        );
+
+        return () => clearInterval(timer);
+    }, [down, refetch]);
     const location = useLocation();
 
-    if (isPending) {
+    if (isPending && !showProblem) {
         return (
             <div className="flex min-h-dvh items-center justify-center">
                 <span
@@ -17,16 +46,34 @@ function SessionGate({ allow }: { allow: 'guest' | 'user' }) {
         );
     }
 
-    if (isError && user === undefined) {
+    if (showProblem && shownError) {
+        const blocked =
+            isUnreachable(shownError) && shownError.code === 'network';
+
         return (
-            <div className="flex min-h-dvh flex-col items-center justify-center gap-4">
-                <p>Server tidak dapat dihubungi.</p>
+            <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center">
+                <h1 className="text-xl font-medium">
+                    {blocked
+                        ? 'Tidak bisa terhubung ke server'
+                        : 'Server sedang bermasalah'}
+                </h1>
+                <p className="max-w-md">{shownError.message}</p>
+                <p
+                    role="status"
+                    className="text-base-content/70 flex items-center gap-2 text-sm"
+                >
+                    <span
+                        className="loading loading-spinner loading-xs"
+                        aria-hidden
+                    />
+                    Mencoba lagi otomatis.
+                </p>
                 <button
                     type="button"
                     className="btn btn-primary"
                     onClick={() => refetch()}
                 >
-                    Coba lagi
+                    Coba lagi sekarang
                 </button>
             </div>
         );

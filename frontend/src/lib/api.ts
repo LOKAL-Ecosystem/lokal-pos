@@ -16,6 +16,23 @@ export class ApiError extends Error {
     }
 }
 
+/** The request never produced an answer: offline, server off, or blocked in the browser. */
+export const isUnreachable = (error: unknown): error is ApiError =>
+    error instanceof ApiError &&
+    (error.code === 'network' || error.code === 'bad_response');
+
+const NETWORK_MESSAGE =
+    'Permintaan tidak sampai ke server. Periksa koneksi internet. Kalau memakai pemblokir iklan atau Brave Shields, matikan untuk situs ini.';
+
+/** fetch only rejects when nothing came back, so that is a failure of the way, not of the request. */
+async function reach(call: () => Promise<Response>): Promise<Response> {
+    try {
+        return await call();
+    } catch {
+        throw new ApiError(0, NETWORK_MESSAGE, 'network');
+    }
+}
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 function readCookie(name: string): string | undefined {
@@ -25,7 +42,9 @@ function readCookie(name: string): string | undefined {
 }
 
 async function refreshCsrfCookie(): Promise<void> {
-    await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+    await reach(() =>
+        fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }),
+    );
 }
 
 function send(
@@ -71,12 +90,12 @@ export async function api<T>(
         await refreshCsrfCookie();
     }
 
-    let response = await send(method, url, body, headers);
+    let response = await reach(() => send(method, url, body, headers));
 
     // An expired CSRF token is recoverable: fetch a new one and retry once.
     if (response.status === 419) {
         await refreshCsrfCookie();
-        response = await send(method, url, body, headers);
+        response = await reach(() => send(method, url, body, headers));
     }
 
     const payload =
@@ -85,10 +104,20 @@ export async function api<T>(
             : await response.json().catch(() => undefined);
 
     // A body cut off or not JSON is a failure, even with a success status.
-    if (!response.ok || (response.status !== 204 && payload === undefined)) {
+    // Usually a proxy or web server answering in the API's place.
+    if (payload === undefined && response.status !== 204) {
         throw new ApiError(
             response.status,
-            payload?.message ?? 'Server tidak dapat dihubungi.',
+            `Server tidak menjawab dengan benar (kode ${response.status}). Coba lagi sebentar lagi.`,
+            'bad_response',
+        );
+    }
+
+    if (!response.ok) {
+        throw new ApiError(
+            response.status,
+            payload?.message ??
+                `Server menjawab dengan kode ${response.status}.`,
             payload?.code ?? 'server_error',
             payload?.errors,
         );
